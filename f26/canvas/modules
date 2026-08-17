@@ -1,0 +1,17 @@
+# Week 1: Introduction: Course Purpose, Objectives, Structure
+  * Reading: Introduction (SRE Book, Ch. 1); ExternalUrl; url=https://sre.google/sre-book/introduction/
+  * Reading: The Evolution of Automation at Google (SRE Book, Ch. 7); ExternalUrl; url=https://sre.google/sre-book/automation-at-google/
+  * Reading: Postmortem Culture: Learning from Failure (SRE Workbook, Ch. 10); ExternalUrl; url=https://sre.google/workbook/postmortem-culture/
+  * Week 1 Study Guide; Page
+# Week 2: Datacenters and Physical Infrastructure
+  * Reading: Overview of WSC Architecture (The Datacenter as a Computer, Ch. 2); ExternalUrl; url=https://link.springer.com/content/pdf/10.1007/978-3-031-99489-0_2
+  * Reading: Overview of WSC Workloads (The Datacenter as a Computer, Ch. 3); ExternalUrl; url=https://link.springer.com/content/pdf/10.1007/978-3-031-99489-0_3
+  * Reading: Energy and Sustainability (The Datacenter as a Computer, Ch. 9); ExternalUrl; url=https://link.springer.com/content/pdf/10.1007/978-3-031-99489-0_9
+  * Reading: The Production Environment at Google (SRE Book, Ch. 2); ExternalUrl; url=https://sre.google/sre-book/production-environment/
+  * Week 2 Study Guide; Page
+# Week 3: Compute: from single-processor to multi-processor to Cloud
+  * Reading: The Production Environment at Google (SRE Book, Ch. 2); ExternalUrl; url=https://sre.google/sre-book/production-environment/
+  * Reading: Large-scale Cluster Management at Google with Borg; ExternalUrl; url=https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/
+  * Reading: The Google File System; ExternalUrl; url=https://research.google/pubs/the-google-file-system/
+  * Reading: The Chubby Lock Service for Loosely-Coupled Distributed Systems; ExternalUrl; url=https://dl.acm.org/doi/10.5555/1298455.1298487
+  * Week 3 Study Guide; Page
