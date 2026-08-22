@@ -10,7 +10,17 @@ canvas course content for SRE
 
 * `SJSU 2026` has the source files with content for the course which is cloned from google drive https://drive.google.com/drive/u/0/folders/1ZaDQUOTRpDz1RGSWi_pS3jXYoFKmhrEw?resourcekey=0-slf_QjAGBDsk_a4miHP9CQ
 * `canvas` the directory with the generated markdown files for canvas
+- `COURSE_INFO.md` : course info for concourse syllabus.
 
+# concourse
+
+build @concourse-syllabus-template.md that can be used with a webpage with AI integration to setup concourse using information from:
+
+- text for the course info from @COURSE_INFO.md --- use text verbatim. do not change or add to text except to append the schedule and grade mapping 
+- schedule from @SCHEDULE.md
+- generate a grade mapping by assigning A+ >= 96, A >=93, A- >= 90. Use the scores descending for B, C, and D. F is anything below 60
+
+update the concourse syllabus at https://sjsu.campusconcourse.com/ using playwright
 
 # f26 class schedules
 
