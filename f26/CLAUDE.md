@@ -4,13 +4,28 @@ canvas course content for SRE
 
 # tools
 
-* `canvas-sak upload-course-content --all` to upload the content to canvas --- need to prompt for the title of the canvas course
+- `canvas-sak` from pypi. commands default to dryrun; add --no-dryrun to apply. use --inactive where supported because the FA26 term has not started
+    - upload study guides: `canvas-sak upload-course-content --pages --no-dryrun COURSE_NAME
+    - upload modules: `canvas-sak upload-course-content --modules --no-dryrun COURSE_NAME
+    - upload a quiz: `canvas-sak upload-qti-quiz COURSE_NAME quizzes/NAME.zip` (needs the fix from canvas_sak PR #7 to find future-term courses)
+    - set due dates: `canvas-sak set-due-dates --inactive --no-dryrun COURSE_NAME dates.txt`
+    - set visible navigation items: `canvas-sak settings-navigation update COURSE_NAME --inactive --no-dryrun < NAVIGATION_ITEMS.lst`
+- use `text2qti` from pypi to generate canvas QTI quizzes to upload: `text2qti quizzes/NAME.md` produces the .zip
 
 # directories
 
-* `SJSU 2026` has the source files with content for the course which is cloned from google drive https://drive.google.com/drive/u/0/folders/1ZaDQUOTRpDz1RGSWi_pS3jXYoFKmhrEw?resourcekey=0-slf_QjAGBDsk_a4miHP9CQ
+* `SJSU 2026` has the source files with content for the course which is cloned from google drive https://drive.google.com/drive/u/0/folders/1ZaDQUOTRpDz1RGSWi_pS3jXYoFKmhrEw?resourcekey=0-slf_QjAGBDsk_a4miHP9CQ - this directory is not checked into git
 * `canvas` the directory with the generated markdown files for canvas
 - `COURSE_INFO.md` : course info for concourse syllabus.
+
+# current week
+
+the material is still being worked on, so only use create canvas material up to week 4
+
+# special overrides
+
+- there is no quiz for the first week of class.
+- the quiz for the second week is due before the second lecture of the subject rather than the first.
 
 # concourse
 
@@ -38,4 +53,47 @@ update the concourse syllabus at https://sjsu.campusconcourse.com/ using playwri
 * each module will have the following
     * links to the reading
     * a link to the study guide
+    * a link to the chapter quiz
+    * a link to the slides
+
+# quizzes
+
+Each chapter has a quiz with 24 multiple choice questions. the questions should cover key concepts from the required reading but skip minutiae.
+
+- files in this directory are written in markdown compatible with the text2qti command
+- each question has 4 single-line choices a) through d) with exactly one correct answer marked with *
+- the correct answer should be in a random position for each question
+- write distractors with the same length and detail as the correct answer so answer length gives no signal; the correct answer should be the longest choice in no more than about a quarter of the questions (and the shortest in no more than about a quarter)
+- indent fenced code blocks in questions to the width of the question text (3 spaces under single-digit questions, 4 under double-digit) or canvas rendering breaks; answer choices stay flush-left
+- validate each quiz compiles with text2qti before asking for review
+- the quiz is due at 1PM the day that the chapter is first covered in class, and the until date matches the due date
+- the quiz becomes available (available date) 10 days before it is due
+- chapter quizzes allow 3 attempts (`canvas-sak update-quiz COURSE_NAME "Quiz" --all --attempts -1`) keeping the highest score
+- ask for the quizzes to be reviewed before uploading
+- the files should start with the following header where TITLE is the title of the chapter:
+        Quiz Title: TITLE Quiz
+        Quiz description: This is a graded quiz that must be done on your own. You are allowed to use the book from class, but no online resources, no notes from others, and no answers from others.
+
+        shuffle answers: true
+
+        GROUP
+        points per question: 10
+        pick: 10
+
+- the files should end with the line
+
+        END_GROUP
+
+# study guide
+
+- study guides are .md files that use python markdown
+- the first line has the title of the page with a title: prefix
+- the next lines are template/kicker/heading/tagline headers that wrap the page in the styled banner from `templates/study-guide.html` (kicker is "Study Guide • Module N" following module order, heading is the chapter name, tagline is a one-line description of the chapter)
+- study guide titles start with the name of the chapter and end with "Study Guide" (e.g., "Locks Study Guide")
+- there is a study guide for each textbook chapter
+- it should ask open ended questions about concepts in the chapter that help the reader ensure that they have thought about the key concepts of the chapter
+- the answer to the question should be covered in the chapter
+- when appropriate, suggest experiments to run or programs to write
+- the questions should be ordered according to the order their answers appear in the text
+- the study guide should only have questions to suggestions for experiments, it should not have notes or answers
 

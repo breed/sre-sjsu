@@ -15,3 +15,8 @@
   * Reading: The Google File System; ExternalUrl; url=https://research.google/pubs/the-google-file-system/
   * Reading: The Chubby Lock Service for Loosely-Coupled Distributed Systems; ExternalUrl; url=https://dl.acm.org/doi/10.5555/1298455.1298487
   * Week 3 Study Guide; Page
+# Week 4: Communication: networking topology
+  * Reading: Networking (The Datacenter as a Computer, Ch. 6.4); ExternalUrl; url=https://link.springer.com/content/pdf/10.1007/978-3-031-99489-0_6
+  * Reading: A Purpose-built Global Network: Google's Move to SDN; ExternalUrl; url=https://doi.org/10.1145/2814326
+  * Reading: OpenFlow: Enabling Innovation in Campus Networks; ExternalUrl; url=https://doi.org/10.1145/1355734.1355746
+  * Week 4 Study Guide; Page
