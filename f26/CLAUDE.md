@@ -68,7 +68,7 @@ Each chapter has a quiz with 24 multiple choice questions. the questions should 
 - validate each quiz compiles with text2qti before asking for review
 - the quiz is due at 1PM the day that the chapter is first covered in class, and the until date matches the due date
 - the quiz becomes available (available date) 10 days before it is due
-- chapter quizzes allow 3 attempts (`canvas-sak update-quiz COURSE_NAME "Quiz" --all --attempts -1`) keeping the highest score
+- chapter quizzes allow 3 attempts (`canvas-sak update-quiz COURSE_NAME "Quiz" --all --attempts 3`) keeping the highest score
 - ask for the quizzes to be reviewed before uploading
 - the files should start with the following header where TITLE is the title of the chapter:
         Quiz Title: TITLE Quiz
