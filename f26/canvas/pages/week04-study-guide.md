@@ -2,34 +2,35 @@ title: Week 4 Study Guide
 template: templates/study-guide.html
 published: true
 kicker: Study Guide • Week 4
-heading: Communication — Networking Topology
-tagline: How planet-scale networks work — subsea cables, Clos fabrics, load balancing, and software-defined control.
+heading: Networking
+tagline: How a warehouse-scale computer moves packets — from the host NIC through Clos fabrics and optical circuit switches to the WAN.
 
-* What roles do subsea cables and points of presence (PoPs) play in a planet-scale network? Why does geography still matter in a "cloud"?
-* Why do classic crossbar switches scale poorly? What happens to cost and complexity as the number of ports grows, and why does that rule them out at datacenter scale?
-* What is a Clos network? How does it build a large non-blocking fabric out of many small commodity switches, and what does the extra path diversity buy you when a switch fails?
-* Define bisection bandwidth. Why is it the headline number for a datacenter fabric, and why do microservice architectures demand "any-to-any" connectivity at full line rate?
-* Distinguish the three networking layers: the public WAN with edge nodes, the private WAN between datacenters, and the Jupiter fabric within a cluster. What traffic runs on each, and why keep them separate?
-* Walk the life of a network request end to end: DNS resolves a hostname to a Virtual IP, the packet travels via the ISP to an edge PoP, ECMP routes it to a Maglev L4 load balancer, the GFE terminates TLS and translates the protocol, the request crosses the Jupiter fabric to a backend task, and the response returns by Direct Server Return. Draw the diagram from memory.
-* What does DNS load balancing decide, and what is a Virtual IP? Why is the answer different for users in different places?
-* What is Equal-Cost Multi-Path (ECMP) routing, and what problem does it solve?
-* What does an L4 load balancer like Maglev do? Contrast standard 5-tuple hashing with consistent hashing: when a backend dies, what happens to existing connections under each scheme?
-* What happens at the Google Frontend (GFE)? Why terminate SSL/TLS and translate protocols at the edge of the system instead of in every backend?
-* Requests and responses are asymmetric — a 1 KB request may fetch a 10 KB image. What problem does this create for a load balancer that proxies both directions of the traffic?
-* Explain Direct Server Return (DSR). For 2,000,000 requests/sec with 1 KB requests and 10 KB responses, compute the inbound and outbound bandwidth, and show why DSR is a mathematical mandate rather than an optimization.
-* The "SRE Fermi shortcut" uses 10 bits per byte instead of 8. Why deliberately overestimate, and what real overhead does the buffer account for?
-* Use Little's law (L = λW) to size a load balancer's connection-tracking table: 2,000,000 requests/sec with 10-second connections. How much RAM do the IPv4 and IPv6 tables need, and is memory actually the bottleneck on a 32 GiB machine?
-* Experiment: run `traceroute` to sites hosted on different continents and `ping` each one. How many hops and how much latency separate you from each? Compare the round-trip times against the speed-of-light minimum for the distance.
-* What is a software-defined network (SDN)? What is the control plane, what is the data plane, and what does separating them buy you?
-* Trace the OpenFlow pipeline from lecture: OpenFlow Agents collect and export metrics, OpenFlow Controllers compute optimal global paths, controllers push flow tables down to the switches, and bare-metal switches forward packets at line rate using the precomputed paths. Why does each stage live where it does?
-* Why can a centralized controller with a global view of topology and demand make better traffic-engineering decisions than routers each running a distributed protocol with a local view?
-* What latency taxes do edge PoPs and caches remove? Why does serving content close to the user matter even when the backbone is fast?
-* What are the failure domains of a network? Give an example failure and mitigation at each level: a cable, a switch, a fabric, a PoP, a metro.
-* What is a gray failure — for example, a crimped cable that corrupts some packets? Why is it harder to handle than a machine that is simply dead, and what tooling do you need to localize one?
-* What is a cascading failure? Walk through how a single dependency failure — like the 2020 Google authentication outage — propagated "500" errors across Gmail, YouTube, and Drive.
-* The CrowdStrike 2024 outage was triggered by a software update pushed everywhere at once. How does a canary deployment limit the blast radius of a bad update?
-* What do circuit breakers and rate limiting each protect against? Where in the request path would you put them?
-* What does graceful degradation look like for a network? When a subsea cable is cut or a region loses power, what can Anycast, globally aware load balancing, and degraded mode still deliver?
-* From the required reading on WSC networking: how does networking inside a warehouse-scale computer differ from the public internet in bandwidth, latency, and cost, and what topology has the industry converged on?
-* From the required reading on Google's move to SDN: why did Google conclude that traditional distributed routing protocols could not meet the needs of its private WAN?
-* From the required reading on OpenFlow: what does OpenFlow let researchers and operators do with commodity switches that closed, vendor-controlled switches prevented?
+**Required reading:** *The Datacenter as a Computer: Designing Warehouse-Scale Machines*, 4th ed., Chapter 6 "WSC Hardware: Computing Building Blocks", [Section 6.4 "Networking"](https://link.springer.com/content/pdf/10.1007/978-3-031-99489-0_6), pp. 143–153.
+
+* The section opens by calling the networking subsystem "fundamental" to WSC design. At which levels — rack, cluster, data center, campus, region — does a WSC behave as a distributed system, and what does the network have to do at each level?
+* Trace the journey of a packet from an application running in a VM to the wire. What does the host networking stack do, what does the NIC or smartNIC add to the data before it leaves, and what are the three kinds of destination the reading describes?
+* List the requirements the reading places on host networking (throughput, low tail latency, traffic shaping, OS bypass, line-rate encryption, QoS, congestion control, debuggability) and the extra requirements public clouds add. Contrast the onload and offload approaches to meeting them: what does each use, and why are they complementary?
+* What is the key tenet of Google's IPU approach? What work does the "server control plane" do, and why does the reading say that list keeps growing?
+* Server control and virtualization overhead can burst to more than half of a machine's compute. Why is provisioning for the peak untenable, why is throttling near the average also unacceptable, and what security risk comes from running the control plane on the same cores as customer workloads?
+* In the IPU-based server architecture, what does the DC-SCM provide, what does "root of trust" mean, and how does the IPU's PCIe switch let Google deploy off-the-shelf CPUs and I/O devices without compromising isolation? What two benefits does the reading attribute to running the control plane on the Titanium IPU's physically separate offload compute complex?
+* Why can't we buy or build an arbitrarily large switch? What physical limits cap per-chip capacity, and roughly where did those limits stand in 2024?
+* Explain how a Clos (fat-tree) network is built from k-port switches. How are a leaf switch's ports split, how many spine switches are there, how many distinct paths connect any two leaf switches, and how is the idea applied recursively — chips into a chassis, chassis into a block — to build a fabric like the one in Figure 6.24?
+* With k-port switches, how many servers can a three-stage fat tree support at full throughput, and how many switches does it take? Count the ports on a path through a single-stage network versus a three-stage network, and explain why the cost per connected server grows with the size of the cluster.
+* Experiment: write a short program that takes the switch radix k and an oversubscription ratio and prints the number of servers supported, the number of switches, the switch ports per server, and the per-server bandwidth when every server transmits at once. Run it for k = 16, 32, 64, and 128 at 1:1, 2:1, and 3:1.
+* Why do optics represent the largest single cost item in a modern data center network? How do designers cut that cost with reach-specific optics, and what did Google's first Saturn interconnect do differently?
+* What is oversubscription, and why is it applied "north" of the top-of-rack switch rather than inside the rack? Work through the reading's example — a 64-port switch with 200 Gbps ports, 48 servers, and 16 uplinks. What ratio results, what can each server still burst to, and what can it average when all servers send at once?
+* Describe the structure of Google's Jupiter fabric: what kind of switch chips it used, what the Centauri chassis was, how a ToR was configured, and what bisection bandwidth the fabric delivered.
+* What is a Middle Block, and how do aggregation blocks and spine blocks scale the fabric beyond a single ToR? How does Jupiter provide external connectivity, what rule of thumb sets the bandwidth reserved for it, and what do Fabric Border Routers connect?
+* Why do HPC supercomputers traditionally use proprietary interconnects with very low latency and a global address space, and why are Ethernet variants and Infiniband now displacing them?
+* Why must a WSC network evolve from 40 Gbps to 400 Gbps without turning down the services it hosts, and why does the uniform spine layer of a Clos topology make that hard?
+* Explain how an optical circuit switch works: what the two MEMS mirror arrays do, how a beam reaches output port (x, y), and why collimation must be so precise. Why is an OCS oblivious to protocol, wavelength, and speed, and what does that mean for upgrades and for mixing port speeds?
+* How does an OCS layer let the spine be removed from the data center network? Compare adding an aggregation block with and without an OCS — what does "re-striping" the Clos mesh involve?
+* What is topology engineering? Walk through the reading's example of an ML training run whose "elephant flows" span two aggregation blocks.
+* Why is copper used wherever possible, and why is it now confined to links inside a rack? What is an active optical cable, why is it cheaper than an optical transceiver, and where is it used?
+* Why are optic modules pluggable, and how does the choice between short-reach parallel-fiber optics and wavelength division multiplexing depend on distance and on whether the link passes through an OCS?
+* Experiment: find a vendor data sheet for 400 Gbps QSFP-DD modules and compare the reach and price of direct-attach copper, an active optical cable, short-reach parallel-fiber optics, and a WDM module. Which would you choose for each hop in Figure 6.24, and why?
+* What is a Storage Area Network, and why might a smaller special-purpose network be cheaper than carrying storage traffic on the main fabric? How did FibreChannel give way to converged Ethernet (FCoE, iSCSI, NVMe), and how do Google's Colossus RPCs and AWS's SRD differ from both?
+* Why has traffic between ML accelerators become a major source of network load? Compare the bandwidth per chip of TPUv5 ICI and H100 NVLink with their compute, and explain why these interconnects resemble a shared-memory interconnect more than an Ethernet network.
+* What limits the size of an accelerator pod, and why do large training runs need a separate inter-pod network? Why is the servers' own NIC traffic kept off that network?
+* Why is Google's WAN an order of magnitude bigger than those of other cloud providers? What must a private WAN handle, which techniques does it use to do so, and what is an SDN-based peering edge designed to enable?
+* Experiment: run `traceroute` (or `mtr`) to a Google service and to a site on another continent. Identify where your packets enter a provider's private network and count the hops that follow. How does what you see match the "tray to planet" journey in Section 6.4.1?
