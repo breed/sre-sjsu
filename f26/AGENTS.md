@@ -11,11 +11,13 @@ canvas course content for SRE
     - set due dates: `canvas-sak set-due-dates --inactive --no-dryrun COURSE_NAME dates.txt`
     - set visible navigation items: `canvas-sak settings-navigation update COURSE_NAME --inactive --no-dryrun < NAVIGATION_ITEMS.lst`
 - use `text2qti` from pypi to generate canvas QTI quizzes to upload: `text2qti quizzes/NAME.md` produces the .zip
+- `assignment-codeval` from pypi grades programming assignments; see the codeval autograding section
 
 # directories
 
 * `SJSU_2026` has the source files with content for the course which is cloned from google drive https://drive.google.com/drive/u/0/folders/1ZaDQUOTRpDz1RGSWi_pS3jXYoFKmhrEw?resourcekey=0-slf_QjAGBDsk_a4miHP9CQ - this directory is not checked into git
 * `canvas` the directory with the generated markdown files for canvas
+* `canvas/assignments` has each programming assignment's canvas description, rubric, codeval file, hidden tests, and reference solution
 - `COURSE_INFO.md` : course info for concourse syllabus.
 
 # current week
@@ -116,3 +118,36 @@ there will be a canvas discussion for each of the weeks, except the first two, w
 - allow threaded replies but only graders can like
 - in the description mention the topic of the discussion, the reply should be phrased as a study question, and the reply should be insightful and unique --- the concept is not covered in the study guide or a previous reply
 - make the due date and util date be at 1:00 on the day that the topic is first covered. make the available date a week before
+
+# codeval autograding
+
+programming assignments are graded with `assignment-codeval` (source at https://github.com/SJSU-CS-systems-group/CodEval, checkout in `~/git/CodEval`). the reference for the file format is the C++ course in `~/git/courses/cmpe30/f26/assignments`.
+
+## files
+
+for an assignment NAME in `canvas/assignments`:
+
+- `NAME.md` : the canvas assignment description. canvas-sak's assignment upload is a stub, so push description changes through the canvas API (render the body with canvas-sak's `md2htmlstr` and set the assignment description)
+- `NAME-rubric.txt` : the rubric in canvas-sak format. apply with `canvas-sak rubrics "CMPE-189 Sec 03" "RUBRIC TITLE" --update-with canvas/assignments/NAME-rubric.txt --no-dryrun`
+- `NAME.codeval` : the description verbatim from `NAME.md` (body after the front matter) between `ASSIGNMENT START TITLE` and `ASSIGNMENT END`, then the grading tags. keep it regenerated from the md so the two never diverge
+- `NAME-tests.zip` : the `Z` payload, built from the support files: `cd canvas/assignments/NAME/support_files && zip ../../NAME-tests.zip *`
+- `NAME/support_files/` : the hidden test file and the grader helper script
+- `NAME/solution/` : a reference solution
+
+## conventions
+
+- the go test suite comes from the "proposed solution / test suite" tab of the week's homework docx in `SJSU_2026`. run the reference solution against it first; the week 2 suite had two expected cooling values rounded past their tolerance
+- tests are hidden: every test is `HT` with a `HINT`, so students see only pass/fail and the hint. put the constants and checkpoint values students need into the description instead of publishing the test file
+- codeval stops at the first failing test, so order tests from basic to advanced
+- stderr must be empty for a test to pass, so grader commands fold stderr into stdout and print PASS or FAIL plus the go test output
+- the `C` tag runs the grader script's build step: it removes student `*_test.go` files, creates a standalone go module in the assignment directory (`go mod init`), and compiles both the package and the test binary so signature mismatches show up in the visible compile log
+- validate before deploying: unzip `NAME-tests.zip` into an empty directory, copy the solution in, and run `assignment-codeval run-evaluation canvas/assignments/NAME.codeval` there under `ulimit -f 1000000`. run the unimplemented skeleton the same way to check it fails with the hints
+
+## office deployment
+
+grading runs on the `office` host (ssh alias) every 5 minutes from cron. the `autograder-java` docker image there includes go (`golang-go`, go 1.22) and the Dockerfile in `~/git/CodEval` has the install line.
+
+- copy `NAME.codeval` and `NAME-tests.zip` to `office:~/codeval`. codeval finds the file by the `ASSIGNMENT START` title, which must match the canvas assignment title
+- `~/.config/codeval.ini` on office maps the canvas course name with the colon removed to the github repo prefix: `FA26 CMPE-189 Sec 03 - Spcl Topics in CmpE=git@github.com:SJSU-Reed/fa26-cmpe-189-assignments`. student repos are `PREFIX-First-Last.git`; check the names with `gh repo list SJSU-Reed` before trusting a prefix
+- cron line: `*/5 * * * * cd /home/bcr33d/autograder/189 && /home/bcr33d/git/CodEval/test_submissions.sh "CMPE-189 Sec 03" >> /var/tmp/189.log 2>&1`
+- the cron cycle skips submissions that already have a codeval comment. to regrade one, run in a scratch directory on office: `assignment-codeval download-submissions "CMPE-189 Sec 03" "ASSIGNMENT" --repo-from-name --include-commented --for-name "Student Name"`, then `assignment-codeval github-setup-repo submissions`, `assignment-codeval evaluate-submissions`, and `assignment-codeval upload-submission-comments submissions`. the container writes as root, so remove leftovers with `docker run --rm -v DIR:/x autograder-java rm -rf /x/submissions`
