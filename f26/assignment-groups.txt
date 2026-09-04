@@ -1,0 +1,22 @@
+Midterm 1: 20%
+
+Midterm 2: 20%
+
+Final: 20%
+
+Assignments: 15%
+Deploy Apps to Google Cloud
+Modeling Workload Runtime Parameters and Cluster PUE
+
+Quiz: 15%
+
+Chapter Quizzes: 4%
+Datacenters and Physical Infrastructure Quiz
+Compute: From Single-Processor to Multi-Processor to Cloud Quiz
+Communication: Networking Topology Quiz
+
+In-class iClicker: 3%
+
+Study Discussion: 3%
+Discussion: Week 3: Compute: from single-processor to multi-processor to Cloud
+Discussion: Week 4: Communication: networking topology

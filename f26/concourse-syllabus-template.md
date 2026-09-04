@@ -90,8 +90,9 @@ notes:
 | final | 20% |
 | assignments | 15% |
 | quiz | 15% |
-| chapter quizzes | 5% |
-| in-class iClicker | 5% |
+| chapter quizzes | 4% |
+| in-class iClicker | 3% |
+| study discussion | 3% |
 
 notes:
 I do not grade on a curve. The exams and assignments measure what you are expected to have learned. We design exams so that everyone who masters the material in the study guides can get 100%.

@@ -106,8 +106,9 @@ The grade for the class is based on:
 | final | 20% |
 | assignments | 15% |
 | quiz | 15% |
-| chapter quizzes | 5% |
-| in-class iClicker | 5% |
+| chapter quizzes | 4% |
+| in-class iClicker | 3% |
+| study discussion | 3% |
 
 I do not curve grades. I do round the reported grade up. I don't feel that it is fair that only students who beg for their grade to be rounded up get it, so I automatically round-up for everyone. So if you get an 89.1 at the end of the semester, that will be rounded to an A-. However, do not expect a 68.9 to be rounded to a C-, even if you can retroactively find some points to get it to a 69.1. The whole point of rounding is to get people that got close enough the grade they deserve without having to beg for points. Getting a 68.9 is not close to a C-.
 

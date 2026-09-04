@@ -1,0 +1,13 @@
+Week 2 PUE Lab Rubric (10 pts)
+* Enforcing Validation Limits (2 pts): Correctly rejects invalid TPU utilization ratios (e.g., negative or >100%) and negative memory parameters, returning clear error conditions.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
+* Node Power Computations (2 pts): Accurately calculates dynamic TPU draw, static memory leakage (0.35 W/GB), and dynamic active memory bandwidth draw (0.15 W per GB/s).
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
+* Non-Linear PUE Simulations (3 pts): Correctly implements the quadratic cooling equation and computes overall cluster PUE. Under baseline parameters (32 GB memory, 0.85 TPU utilization), the simulated PUE must mathematically resolve to 1.1272.
+  - Full Marks (3 pts)
+  - No Marks (0 pts)
+* Gradient Optimization Search (3 pts): Correctly traces the energy-to-work curve, proving that over-provisioning memory increases static leakage and cooling overhead, while under-provisioning triggers pipeline stalls, locating the exact mathematically optimal GB configuration.
+  - Full Marks (3 pts)
+  - No Marks (0 pts)

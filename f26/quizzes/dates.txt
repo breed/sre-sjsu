@@ -1,3 +1,5 @@
 Datacenters and Physical Infrastructure Quiz	available=2026-08-16-13:00,due=2026-08-26-13:00,until=2026-08-26-13:00
 Compute: From Single-Processor to Multi-Processor to Cloud Quiz	available=2026-08-21-13:00,due=2026-08-31-13:00,until=2026-08-31-13:00
 Communication: Networking Topology Quiz	available=2026-08-30-13:00,due=2026-09-09-13:00,until=2026-09-09-13:00
+Discussion: Week 3: Compute: from single-processor to multi-processor to Cloud	available=2026-08-24-13:00,due=2026-08-31-13:00,until=2026-08-31-13:00
+Discussion: Week 4: Communication: networking topology	available=2026-09-02-13:00,due=2026-09-09-13:00,until=2026-09-09-13:00
