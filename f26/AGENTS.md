@@ -137,7 +137,7 @@ for an assignment NAME in `canvas/assignments`:
 ## conventions
 
 - the go test suite comes from the "proposed solution / test suite" tab of the week's homework docx in `SJSU_2026`. run the reference solution against it first; the week 2 suite had two expected cooling values rounded past their tolerance
-- tests are hidden: every test is `HT` with a `HINT`, so students see only pass/fail and the hint. put the constants and checkpoint values students need into the description instead of publishing the test file
+- the test file is not published, but results are visible: every test is `T` with a `HINT`, so a failure shows the go test output and the hint. put the constants and checkpoint values students need into the description instead of publishing the test file
 - codeval stops at the first failing test, so order tests from basic to advanced
 - stderr must be empty for a test to pass, so grader commands fold stderr into stdout and print PASS or FAIL plus the go test output
 - the `C` tag runs the grader script's build step: it removes student `*_test.go` files, creates a standalone go module in the assignment directory (`go mod init`), and compiles both the package and the test binary so signature mismatches show up in the visible compile log

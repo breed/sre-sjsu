@@ -226,8 +226,9 @@ ASSIGNMENT END
 
 # The submission is the student's repo; the lab lives in its pue/ subdirectory.
 # week02-pue-lab-tests.zip drops the hidden pue_simulator_test.go and the
-# pue_grader.sh helper into that directory before anything runs. Every test is
-# hidden (HT): students see pass/fail and the hint, not the test output.
+# pue_grader.sh helper into that directory before anything runs. Test results
+# are visible (T): a failure shows the go test output plus the hint. Only the
+# test file itself is kept from students.
 CD pue
 Z week02-pue-lab-tests.zip
 CTO 600
@@ -237,50 +238,50 @@ TO 120
 
 PRINT VALIDATION TESTS
 
-HT sh ./pue_grader.sh TestInvalidParameters
+T sh ./pue_grader.sh TestInvalidParameters
 O PASS
 X 0
 HINT CalculateNodePower must return a non-nil error for TPUUtilization outside [0.0, 1.0], negative MemoryAllocatedGB, or negative MemoryBandwidthGBs, and SimulateClusterEfficiency must return that same error.
 
 PRINT NODE POWER TESTS
 
-HT sh ./pue_grader.sh TestCalculateNodePower
+T sh ./pue_grader.sh TestCalculateNodePower
 O PASS
 X 0
 HINT Check the baseline node draws: 100 W chassis, 0.85 x 350 W compute, 32 x 0.35 W memory leakage, 250 x 0.15 W memory active, and TotalNodePower equal to their sum.
 
 PRINT CLUSTER PUE TESTS
 
-HT sh ./pue_grader.sh TestSimulateClusterEfficiency
+T sh ./pue_grader.sh TestSimulateClusterEfficiency
 O PASS
 X 0
 HINT Baseline case (32 GB, 250 GB/s, 0.85 utilization, 150 kW static): P_IT 4,462,000 W, cooling 417,393.33 W, PUE 1.127161. Cooling is alpha x P_IT + beta x P_IT^2 over the whole cluster, not per node.
 
-HT sh ./pue_grader.sh TestIdleClusterPUE
+T sh ./pue_grader.sh TestIdleClusterPUE
 O PASS
 X 0
 HINT Idle case (0 GB, 0 GB/s, 0.0 utilization): P_IT 1,000,000 W from chassis idle alone, cooling 52,000 W, PUE 1.202.
 
-HT sh ./pue_grader.sh TestThermalPeakPUE
+T sh ./pue_grader.sh TestThermalPeakPUE
 O PASS
 X 0
 HINT Thermal peak case (128 GB, 1000 GB/s, 1.0 utilization): P_IT 6,448,000 W, cooling 756,840.45 W, PUE 1.140639.
 
 PRINT OPTIMIZATION SEARCH TESTS
 
-HT sh ./pue_grader.sh TestFindOptimalMemoryConfig
+T sh ./pue_grader.sh TestFindOptimalMemoryConfig
 O PASS
 X 0
 HINT For a 16 to 128 GB search in 16 GB steps FindOptimalMemoryConfig must return a positive memory size, a PUE of at least 1.0, and a positive energy in joules.
 
-HT sh ./pue_grader.sh TestFindOptimalMemoryConfigExact
+T sh ./pue_grader.sh TestFindOptimalMemoryConfigExact
 O PASS
 X 0
 HINT The search must return the grid point with the lowest energy per epoch, where energy is TotalFacilityWatts times 1000/utilization and memory bandwidth is 7.5 GB/s per allocated GB. The returned PUE and energy must belong to that same grid point.
 
 PRINT CONCURRENCY TESTS
 
-HT sh ./pue_grader.sh TestConcurrentReadWrites
+T sh ./pue_grader.sh TestConcurrentReadWrites
 O PASS
 X 0
 HINT Fifty goroutines call SimulateClusterEfficiency while others take the write lock to change CoolingAlpha. The test must finish without a deadlock or panic, so never take the write lock inside a read-locked method.
