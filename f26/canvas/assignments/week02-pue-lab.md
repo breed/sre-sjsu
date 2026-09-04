@@ -66,6 +66,22 @@ Each of the 10,000 nodes in your simulated cluster has the following power draw 
 - **Memory Leakage Power (P<sub>mem/leak</sub>):** Scales linearly with allocated RAM footprint: <em>P<sub>mem/leak</sub></em> = <em>AllocatedMemoryGB</em> × 0.35 W
 - **Memory Active Power (P<sub>mem/active</sub>):** Scales linearly with dynamic memory bandwidth usage: <em>P<sub>mem/active</sub></em> = <em>MemoryBandwidthGBs</em> × 0.15 W
 
+A node's `TotalNodePower` is the sum of these four draws, and `ChassisIdleDraw` is always reported as the fixed 100 W. `BatchSize` is carried in `WorkloadParams` for your own experiments but does not affect power.
+
+`CalculateNodePower` must return a non-nil error (and an empty `NodeTelemetry`) when `TPUUtilization` is below 0.0 or above 1.0, when `MemoryAllocatedGB` is negative, or when `MemoryBandwidthGBs` is negative. `BatchSize` is not validated. `SimulateClusterEfficiency` must return the same error for the same inputs instead of computing metrics.
+
+### Grading Constants and Checkpoints
+
+The grader builds the simulator with `NewPUESimulator(10000, 150000.0)`: 10,000 nodes, a static facility load (P<sub>static</sub>) of 150,000 W, and the α and β values from the skeleton. Use these configurations to check your implementation before you submit:
+
+| case | MemoryAllocatedGB | MemoryBandwidthGBs | TPUUtilization | P<sub>IT</sub> | P<sub>cooling</sub> | PUE |
+|------|------------------:|-------------------:|---------------:|---------------:|--------------------:|----:|
+| baseline | 32 | 250 | 0.85 | 4,462,000 W | 417,393.33 W | 1.127161 |
+| idle | 0 | 0 | 0.0 | 1,000,000 W | 52,000 W | 1.202000 |
+| thermal peak | 128 | 1000 | 1.0 | 6,448,000 W | 756,840.45 W | 1.140639 |
+
+The idle row shows the "PUE paradox": with almost no IT load the fixed static overhead dominates, so PUE gets worse even though far less energy is used.
+
 > 📖 **Reading:** Ch. 2, §2.6 "Energy Usage" (p. 17) — Fig. 2.8 breaks down a modern server's peak power by component (CPUs dominate, memory second). The fixed-idle-plus-utilization-scaled shape of this model is energy proportionality: Ch. 9, §9.3.2.2 "Utilization and energy efficiency" (p. 226) — servers idle at 16–30% of peak power — and §9.3.2.3 "Energy proportional computing" (pp. 227–228), which presents the linear power-vs-activity model you are implementing. Memory static vs. active power behavior is covered in §9.3.2.4 "Breaking down energy proportionality" (pp. 228–229).
 
 ---
@@ -73,6 +89,8 @@ Each of the 10,000 nodes in your simulated cluster has the following power draw 
 ## 3. Go Skeleton Code Template
 
 Create a `pue` directory in your repo and save the following skeleton code there as `pue/pue_simulator.go`. Your task is to implement the missing methods to simulate datacenter power loads and locate the most energy-efficient workload configuration.
+
+`FindOptimalMemoryConfig` must evaluate every allocation on the grid `minGB`, `minGB + stepGB`, … up to and including `maxGB`. For each allocation *gb* it uses `MemoryBandwidthGBs = gb × 7.5` and `TPUUtilization = tpuUtilFunc(gb)`, simulates the cluster, and computes the energy for one epoch as `TotalFacilityWatts × (1000.0 / TPUUtilization)` joules. It returns the allocation with the lowest epoch energy together with the PUE and energy of that same allocation. Allocations where `tpuUtilFunc` returns 0 or less make no progress and are skipped. The grader checks the exact grid point you return, so do not interpolate between grid points.
 
 ```go
 package datacenter
@@ -185,7 +203,14 @@ func (sim *PUESimulator) FindOptimalMemoryConfig(
 
 ## 4. Verification and Submission Guidelines
 
-Your Go code must compile cleanly and will be graded against a unit testing suite (`pue_simulator_test.go`). Write your own tests to check your implementation before submitting.
+Your Go code must compile cleanly and will be graded against a hidden unit test suite. The tests are not published; use the checkpoints in Section 2 to write your own tests before submitting.
+
+**How the autograder runs your code.** It checks out your repository at the commit you submit, copies its own `pue_simulator_test.go` into `pue/` (replacing any file with that name), deletes any other `*_test.go` files there, and compiles `pue/` as a standalone module. So:
+
+- `pue/` must contain only `package datacenter` source files, and they may import only the standard library.
+- Keep your own tests in a file with a different name or in another directory; the grader does not run them.
+- Do not add a method named `CalculatePowerConsumptionDummy` to `PUESimulator`; the grading test file defines it.
+- The grader stops at the first failing test and reports which one failed with a hint.
 
 To run tests locally:
 
@@ -199,5 +224,5 @@ To submit: commit your completed `pue/pue_simulator.go` to your repo, push it, a
 
 - **Enforcing Validation Limits (2 Points):** Correctly rejects invalid TPU utilization ratios (e.g., negative or >100%) and negative memory parameters, returning clear error conditions.
 - **Node Power Computations (2 Points):** Accurately calculates dynamic TPU draw, static memory leakage (0.35 W/GB), and dynamic active memory bandwidth draw (0.15 W per GB/s).
-- **Non-Linear PUE Simulations (3 Points):** Correctly implements the quadratic cooling equation and computes overall cluster PUE. Under baseline parameters (32 GB memory, 0.85 TPU utilization), your simulated PUE must mathematically resolve to **1.1272**.
+- **Non-Linear PUE Simulations (3 Points):** Correctly implements the quadratic cooling equation and computes overall cluster PUE. Under the baseline parameters in Section 2 (32 GB memory, 250 GB/s bandwidth, 0.85 TPU utilization, 150 kW static load), your simulated PUE must mathematically resolve to **1.1272**.
 - **Gradient Optimization Search (3 Points):** Correctly traces the energy-to-work curve, proving that over-provisioning memory increases static leakage and cooling overhead, while under-provisioning triggers pipeline stalls, locating the exact mathematically optimal GB configuration.
