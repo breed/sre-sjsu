@@ -14,7 +14,7 @@ canvas course content for SRE
 
 # directories
 
-* `SJSU 2026` has the source files with content for the course which is cloned from google drive https://drive.google.com/drive/u/0/folders/1ZaDQUOTRpDz1RGSWi_pS3jXYoFKmhrEw?resourcekey=0-slf_QjAGBDsk_a4miHP9CQ - this directory is not checked into git
+* `SJSU_2026` has the source files with content for the course which is cloned from google drive https://drive.google.com/drive/u/0/folders/1ZaDQUOTRpDz1RGSWi_pS3jXYoFKmhrEw?resourcekey=0-slf_QjAGBDsk_a4miHP9CQ - this directory is not checked into git
 * `canvas` the directory with the generated markdown files for canvas
 - `COURSE_INFO.md` : course info for concourse syllabus.
 
