@@ -5,7 +5,7 @@ Week 2 PUE Lab Rubric (10 pts)
 * Node Power Computations (2 pts): Accurately calculates dynamic TPU draw, static memory leakage (0.35 W/GB), and dynamic active memory bandwidth draw (0.15 W per GB/s).
   - Full Marks (2 pts)
   - No Marks (0 pts)
-* Non-Linear PUE Simulations (3 pts): Correctly implements the quadratic cooling equation and computes overall cluster PUE. Under the baseline parameters (32 GB memory, 250 GB/s bandwidth, 0.85 TPU utilization, 150 kW static load), the simulated PUE must mathematically resolve to 1.1272.
+* Non-Linear PUE Simulations (3 pts): Correctly implements the quadratic cooling equation and computes overall cluster PUE. Under the baseline parameters (32 GB memory, 240 GB/s bandwidth, 0.85 TPU utilization, 150 kW static load), the simulated PUE must mathematically resolve to 1.1271.
   - Full Marks (3 pts)
   - No Marks (0 pts)
 * Gradient Optimization Search (3 pts): Correctly traces the energy-to-work curve, proving that over-provisioning memory increases static leakage and cooling overhead, while under-provisioning triggers pipeline stalls, locating the exact mathematically optimal GB configuration.

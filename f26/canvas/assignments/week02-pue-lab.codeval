@@ -70,13 +70,30 @@ A node's `TotalNodePower` is the sum of these four draws, and `ChassisIdleDraw` 
 
 The grader builds the simulator with `NewPUESimulator(10000, 150000.0)`: 10,000 nodes, a static facility load (P<sub>static</sub>) of 150,000 W, and the α and β values from the skeleton. Use these configurations to check your implementation before you submit:
 
-| case | MemoryAllocatedGB | MemoryBandwidthGBs | TPUUtilization | P<sub>IT</sub> | P<sub>cooling</sub> | PUE |
-|------|------------------:|-------------------:|---------------:|---------------:|--------------------:|----:|
-| baseline | 32 | 250 | 0.85 | 4,462,000 W | 417,393.33 W | 1.127161 |
-| idle | 0 | 0 | 0.0 | 1,000,000 W | 52,000 W | 1.202000 |
-| thermal peak | 128 | 1000 | 1.0 | 6,448,000 W | 756,840.45 W | 1.140639 |
+| | baseline | idle | thermal peak |
+|---|---:|---:|---:|
+| MemoryAllocatedGB | 32 | 0 | 128 |
+| MemoryBandwidthGBs | 240 | 0 | 960 |
+| TPUUtilization | 0.85 | 0.0 | 1.0 |
+| P<sub>IT</sub> | 4,447,000 W | 1,000,000 W | 6,388,000 W |
+| P<sub>cooling</sub> | 415,189.71 W | 52,000 W | 745,198.53 W |
+| P<sub>static</sub> | 150,000 W | 150,000 W | 150,000 W |
+| P<sub>total</sub> | 5,012,189.71 W | 1,202,000 W | 7,283,198.53 W |
+| PUE | 1.127095 | 1.202000 | 1.140138 |
 
-The idle row shows the "PUE paradox": with almost no IT load the fixed static overhead dominates, so PUE gets worse even though far less energy is used.
+The TPUUtilization row comes from:
+
+```go
+tpuUtilFunc := func(gb float64) float64 {
+	util := 0.85 * gb / 32.0
+	if util > 1.0 {
+		return 1.0
+	}
+	return util
+}
+```
+
+The idle column shows the "PUE paradox": with almost no IT load the fixed static overhead dominates, so PUE gets worse even though far less energy is used.
 
 > 📖 **Reading:** Ch. 2, §2.6 "Energy Usage" (p. 17) — Fig. 2.8 breaks down a modern server's peak power by component (CPUs dominate, memory second). The fixed-idle-plus-utilization-scaled shape of this model is energy proportionality: Ch. 9, §9.3.2.2 "Utilization and energy efficiency" (p. 226) — servers idle at 16–30% of peak power — and §9.3.2.3 "Energy proportional computing" (pp. 227–228), which presents the linear power-vs-activity model you are implementing. Memory static vs. active power behavior is covered in §9.3.2.4 "Breaking down energy proportionality" (pp. 228–229).
 
@@ -86,7 +103,7 @@ The idle row shows the "PUE paradox": with almost no IT load the fixed static ov
 
 Create a `pue` directory in your repo and save the following skeleton code there as `pue/pue_simulator.go`. Your task is to implement the missing methods to simulate datacenter power loads and locate the most energy-efficient workload configuration.
 
-`FindOptimalMemoryConfig` must evaluate every allocation on the grid `minGB`, `minGB + stepGB`, … up to and including `maxGB`. For each allocation *gb* it uses `MemoryBandwidthGBs = gb × 7.5` and `TPUUtilization = tpuUtilFunc(gb)`, simulates the cluster, and computes the energy for one epoch as `TotalFacilityWatts × (1000.0 / TPUUtilization)` joules. It returns the allocation with the lowest epoch energy together with the PUE and energy of that same allocation. Allocations where `tpuUtilFunc` returns 0 or less make no progress and are skipped. The grader checks the exact grid point you return, so do not interpolate between grid points.
+`FindOptimalMemoryConfig` must evaluate every allocation on the grid `minGB`, `minGB + stepGB`, … up to and including `maxGB`. For each allocation it simulates the cluster and computes the energy for one epoch as `TotalFacilityWatts × (1000.0 / TPUUtilization)` joules. It returns the allocation with the lowest epoch energy together with the PUE and energy of that same allocation. Allocations where `tpuUtilFunc` returns 0 or less make no progress and are skipped. The grader checks the exact grid point you return, so do not interpolate between grid points.
 
 ```go
 package datacenter
@@ -220,7 +237,7 @@ To submit: commit your completed `pue/pue_simulator.go` to your repo, push it, a
 
 - **Enforcing Validation Limits (2 Points):** Correctly rejects invalid TPU utilization ratios (e.g., negative or >100%) and negative memory parameters, returning clear error conditions.
 - **Node Power Computations (2 Points):** Accurately calculates dynamic TPU draw, static memory leakage (0.35 W/GB), and dynamic active memory bandwidth draw (0.15 W per GB/s).
-- **Non-Linear PUE Simulations (3 Points):** Correctly implements the quadratic cooling equation and computes overall cluster PUE. Under the baseline parameters in Section 2 (32 GB memory, 250 GB/s bandwidth, 0.85 TPU utilization, 150 kW static load), your simulated PUE must mathematically resolve to **1.1272**.
+- **Non-Linear PUE Simulations (3 Points):** Correctly implements the quadratic cooling equation and computes overall cluster PUE. Under the baseline parameters in Section 2 (32 GB memory, 240 GB/s bandwidth, 0.85 TPU utilization, 150 kW static load), your simulated PUE must mathematically resolve to **1.1271**.
 - **Gradient Optimization Search (3 Points):** Correctly traces the energy-to-work curve, proving that over-provisioning memory increases static leakage and cooling overhead, while under-provisioning triggers pipeline stalls, locating the exact mathematically optimal GB configuration.
 ASSIGNMENT END
 
@@ -248,14 +265,14 @@ PRINT NODE POWER TESTS
 T sh ./pue_grader.sh TestCalculateNodePower
 O PASS
 X 0
-HINT Check the baseline node draws: 100 W chassis, 0.85 x 350 W compute, 32 x 0.35 W memory leakage, 250 x 0.15 W memory active, and TotalNodePower equal to their sum.
+HINT Check the baseline node draws: 100 W chassis, 0.85 x 350 W compute, 32 x 0.35 W memory leakage, 240 x 0.15 W memory active, and TotalNodePower equal to their sum.
 
 PRINT CLUSTER PUE TESTS
 
 T sh ./pue_grader.sh TestSimulateClusterEfficiency
 O PASS
 X 0
-HINT Baseline case (32 GB, 250 GB/s, 0.85 utilization, 150 kW static): P_IT 4,462,000 W, cooling 417,393.33 W, PUE 1.127161. Cooling is alpha x P_IT + beta x P_IT^2 over the whole cluster, not per node.
+HINT Baseline case (32 GB, 240 GB/s, 0.85 utilization, 150 kW static): P_IT 4,447,000 W, cooling 415,189.71 W, PUE 1.127095. Cooling is alpha x P_IT + beta x P_IT^2 over the whole cluster, not per node.
 
 T sh ./pue_grader.sh TestIdleClusterPUE
 O PASS
@@ -265,7 +282,7 @@ HINT Idle case (0 GB, 0 GB/s, 0.0 utilization): P_IT 1,000,000 W from chassis id
 T sh ./pue_grader.sh TestThermalPeakPUE
 O PASS
 X 0
-HINT Thermal peak case (128 GB, 1000 GB/s, 1.0 utilization): P_IT 6,448,000 W, cooling 756,840.45 W, PUE 1.140639.
+HINT Thermal peak case (128 GB, 960 GB/s, 1.0 utilization): P_IT 6,388,000 W, cooling 745,198.53 W, PUE 1.140138.
 
 PRINT OPTIMIZATION SEARCH TESTS
 

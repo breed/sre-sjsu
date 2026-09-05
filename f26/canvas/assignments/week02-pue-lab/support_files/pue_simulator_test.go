@@ -13,7 +13,7 @@ func TestCalculateNodePower(t *testing.T) {
 	params := WorkloadParams{
 		BatchSize:          4096,
 		MemoryAllocatedGB:  32.0,
-		MemoryBandwidthGBs: 250.0,
+		MemoryBandwidthGBs: 240.0,
 		TPUUtilization:     0.85,
 	}
 	tel, err := sim.CalculateNodePower(params)
@@ -22,7 +22,7 @@ func TestCalculateNodePower(t *testing.T) {
 	}
 	expectedCompute := 0.85 * 350.0
 	expectedLeak := 32.0 * 0.35
-	expectedActive := 250.0 * 0.15
+	expectedActive := 240.0 * 0.15
 	expectedTotal := 100.0 + expectedCompute + expectedLeak + expectedActive
 	if math.Abs(tel.ComputeDraw-expectedCompute) > 1e-5 {
 		t.Errorf("expected compute draw %.2f, got %.2f", expectedCompute, tel.ComputeDraw)
@@ -38,22 +38,22 @@ func TestCalculateNodePower(t *testing.T) {
 	}
 }
 
-// TestSimulateClusterEfficiency Baseline PUE verification (1.1272)
+// TestSimulateClusterEfficiency Baseline PUE verification (1.1271)
 func TestSimulateClusterEfficiency(t *testing.T) {
 	sim := NewPUESimulator(10000, 150000.0)
 	params := WorkloadParams{
 		BatchSize:          4096,
 		MemoryAllocatedGB:  32.0,
-		MemoryBandwidthGBs: 250.0,
+		MemoryBandwidthGBs: 240.0,
 		TPUUtilization:     0.85,
 	}
 	metrics, err := sim.SimulateClusterEfficiency(params)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	expectedIT := 4462000.0
-	expectedCooling := 417393.328 // linear (178.48kW) + quadratic (238.91kW) = 417.39kW
-	expectedPUE := 1.127161165
+	expectedIT := 4447000.0
+	expectedCooling := 415189.708 // linear (177.88kW) + quadratic (237.31kW) = 415.19kW
+	expectedPUE := 1.127094605
 	if math.Abs(metrics.TotalITPowerWatts-expectedIT) > 1e-2 {
 		t.Errorf("expected total IT power %.2f, got %.2f", expectedIT, metrics.TotalITPowerWatts)
 	}
@@ -131,16 +131,16 @@ func TestThermalPeakPUE(t *testing.T) {
 	params := WorkloadParams{
 		BatchSize:          16384,
 		MemoryAllocatedGB:  128.0,
-		MemoryBandwidthGBs: 1000.0,
+		MemoryBandwidthGBs: 960.0,
 		TPUUtilization:     1.0,
 	}
 	metrics, err := sim.SimulateClusterEfficiency(params)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	expectedIT := 6448000.0       // 10,000 nodes * (100W + 350W + 128*0.35W + 1000*0.15W) = 6.448 MW
-	expectedCooling := 756840.448 // linear (257.92kW) + quadratic (498.92kW) = 756.84kW
-	expectedPUE := 1.140639
+	expectedIT := 6388000.0       // 10,000 nodes * (100W + 350W + 128*0.35W + 960*0.15W) = 6.388 MW
+	expectedCooling := 745198.528 // linear (255.52kW) + quadratic (489.68kW) = 745.20kW
+	expectedPUE := 1.140137528
 	if math.Abs(metrics.TotalITPowerWatts-expectedIT) > 1e-2 {
 		t.Errorf("expected peak IT power %.2f, got %.2f", expectedIT, metrics.TotalITPowerWatts)
 	}
@@ -184,7 +184,7 @@ func TestConcurrentReadWrites(t *testing.T) {
 	params := WorkloadParams{
 		BatchSize:          4096,
 		MemoryAllocatedGB:  32.0,
-		MemoryBandwidthGBs: 250.0,
+		MemoryBandwidthGBs: 240.0,
 		TPUUtilization:     0.85,
 	}
 	var wg sync.WaitGroup
