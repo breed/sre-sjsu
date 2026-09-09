@@ -1,0 +1,16 @@
+Terraforming my MoTD Rubric (10 pts)
+* OpenTofu Configuration (3 pts): motd directory structured like chapter 3: network, named volume, mysql:8.4 container with healthcheck and wait, seed bind-mounted at the init directory, sensitive random database password, and the web container built from motd/app.
+  - Full Marks (3 pts)
+  - No Marks (0 pts)
+* Database Seed (1 pts): single-row message table initialized to "No plans" through the seed file on first setup.
+  - Full Marks (1 pts)
+  - No Marks (0 pts)
+* Top Page (2 pts): GET / reads the current message from the database and shows it.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
+* POST /message with Token Check (2 pts): JSON body with token and message updates the database only when the token matches the configured token; mismatches are rejected with an error status and no update.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
+* mymotd Client (2 pts): Go command-line program in motd/app/mymotd reads token, host, and port from ~/.config/motd.ini and generates the POST /message request from its command-line argument.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)

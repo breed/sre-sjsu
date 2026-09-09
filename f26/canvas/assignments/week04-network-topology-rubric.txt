@@ -1,0 +1,16 @@
+Network Topology Back-of-the-Envelope Rubric (20 pts)
+* Conceptual Questions (6 pts): Answers all three conceptual questions with clear reasoning: toil vs. self-healing systems, gray vs. hard failure mitigation (role of distributed tracing), and IaC as protection against configuration errors.
+  - Full Marks (6 pts)
+  - No Marks (0 pts)
+* Concurrent Connections (2 pts): Correctly applies Little's Law (L = λW) to the 5M RPS / 15 s scenario to derive the number of active concurrent connections.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
+* RAM Tracking Table Model (4 pts): Models the total RAM required for the tracking table from the 150-byte IPv6 record size, with assumptions and units stated at each step.
+  - Full Marks (4 pts)
+  - No Marks (0 pts)
+* Inbound/Outbound Throughput (4 pts): Correctly calculates inbound vs. outbound throughput for the 500K-stream scenario (2 KB in, 2 MB out) and identifies the traffic asymmetry.
+  - Full Marks (4 pts)
+  - No Marks (0 pts)
+* DSR "So What?" Analysis (4 pts): Evaluates why a traditional load balancer's NIC cannot sustain the return path and explains how DSR removes the egress bottleneck.
+  - Full Marks (4 pts)
+  - No Marks (0 pts)
