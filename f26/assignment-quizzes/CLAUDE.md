@@ -1,15 +1,18 @@
 # description
 
-in-class quizzes given each assignment.
-CMPE 189 has a single section, so there is one quiz per assignment and no per-section variants.
+in-class quizzes given for the assignments that have one.
+CMPE 189 has a single section, so each quiz has one version and there are no per-section variants.
 
 # naming
 
-quizzes are named `quiz-N.md` where N is the quiz number. the quiz number follows the programming assignments:
+quizzes are named `quiz-N.md` where N is the quiz number. quiz numbers run in due date order over the assignments that have a quiz --- not every assignment does:
 
-| quiz | assignment                                            |
-|------|-------------------------------------------------------|
-| 1    | Modeling Workload Runtime Parameters and Cluster PUE  |
+| quiz | assignment                                           |
+|------|------------------------------------------------------|
+| 1    | Modeling Workload Runtime Parameters and Cluster PUE |
+| 2    | Terraforming my MoTD                                 |
+
+each quiz has a canvas gradebook column in the `Quiz` group named `Quiz for ASSIGNMENT (in-class)`: 100 points, submission type `none`, published, with due and until set to the end of the class period the quiz is given in (2:30 PM). `canvas-sak update-assignment --create --assignment-group Quiz` cannot make it --- `Quiz` is a substring of `Chapter Quizzes`, so the group filter is ambiguous --- create it through the canvas API instead.
 
 # content
 
