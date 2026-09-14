@@ -45,47 +45,4 @@ Look at the system logs at the end carefully. There are **two** runs in them. Th
 
 ## 3. What to Submit
 
-Submit as a Canvas text entry. Answer in your own words and at whatever length the question deserves.
-
-### Part A: What Happened
-
-Walk me through the incident. A timeline is a reasonable way to do this, but the format is up to you.
-
-Then tell me:
-
-1. How long were students unable to work, and when did the problem *actually* begin? The moment someone noticed is in the log. So is evidence that it started earlier than that. Find both.
-2. How did we find out? What do you make of that?
-3. What did this cost, beyond the time the site was down? The log mentions at least one thing that outlasted the outage.
-
-### Part B: Why It Happened
-
-Explain what went wrong and why. Some things worth sitting with:
-
-- The renewal *was* automated, and the automation *was* running — on the morning of the incident, in fact. Work out from the logs why no certificate came out of it, and why nobody knew that.
-- Once we knew the problem, fixing it still took almost an hour. Where did that time go? Some of it could not have been avoided by anyone; some of it could. Sort them.
-- Read the last twenty minutes of the incident, after the site was already back up. A second, unrelated problem shows up there. What was it?
-
-Do not stop at one cause. Outages this long usually need several things to be wrong at the same time, and the interesting question is which ones.
-
-### Part C: Your Plan
-
-**This is the main part of the assignment.** Write the plan that keeps this from happening again.
-
-Be concrete. "Monitor the certificates" is not a plan; what would you monitor, and what happens when it trips? For each thing you would change, tell me:
-
-- What you would actually do.
-- Which part of Part B it fixes.
-- How you would know it worked. If your fix is something that is supposed to warn you, how would you find out whether the warning actually arrives — without waiting for the next outage?
-
-Think about more than just preventing this exact failure. Prevention fails eventually. What should happen *then*?
-
-### Part D: If You Could Only Do One
-
-You will not get to do all of it. Which single item from your plan would you do first, and why that one? What are you still exposed to if that is all you ever get done?
-
-## 4. Notes
-
-- Point at the log. When you claim something happened, say what in the record tells you so — a timestamp, a message, a log line.
-- Use numbers where the log gives you numbers.
-- Say when you are guessing. Working things out from incomplete evidence is most of the job, and I would rather read a labeled guess than a confident one.
-- Length is not what I am after. I would rather read two pages that clearly come from reading the log than six pages of general advice.
+Submit your analysis of what happened, and your suggested plans to avoid problems like this in the future, as a Canvas text entry.
