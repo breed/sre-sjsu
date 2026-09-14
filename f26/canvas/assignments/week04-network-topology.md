@@ -109,7 +109,7 @@ SREs accept that failures are inevitable. The objective is to limit the blast ra
 - **Hashing Stability:** SREs differentiate between standard 5-tuple hashing and Consistent Hashing. Consistent Hashing (used in Maglev) ensures that if a backend fails, only a fraction of connections are re-mapped, preserving stability.
 - **Protective Mechanisms:**
     - *Circuit Breakers:* Stop requests to a failing service to allow for recovery.
-    - *Rate Limiting:* Protects against surges, such as the [July 2024 Microsoft Azure DDoS response failure](https://www.thestack.technology/microsoft-outage/), where an error in the implementation of Azure's DDoS defenses amplified the impact of the attack rather than mitigating it.
+    - *Rate Limiting:* Protects against surges, such as the [July 2024 Microsoft Azure DDoS response failure](https://nsfocusglobal.com/breaking-news-microsoft-azure-faces-service-disruption-amidst-ddos-attack/), where an error in the implementation of Azure's DDoS defenses amplified the impact of the attack rather than mitigating it.
     - *"Bad Minute" Approach:* Measuring the percentage of "good minutes" vs. "bad minutes" to create more resilient composite SLOs.
 - **Cultural Mitigations:** Blameless post-mortems and psychological safety (Edmondson) are essential tools. They transform errors into learning assets by focusing on system failures rather than human blame.
 
@@ -123,7 +123,7 @@ Submit your answers to all five questions below as a Canvas text entry.
 
 1. Evaluate the relationship between "toil" and "self-healing" systems. How does the SRE philosophy of "software replacing human work" directly impact the reduction of operational load?
 2. Differentiate between the mitigation of a "gray failure" and a "hard failure." Why is distributed tracing required for the former but not necessarily the latter?
-3. Synthesize how Infrastructure as Code (IaC) acts as a protective mechanism against the configuration errors observed in the Microsoft Azure DDoS response failure. (Reference: A. I. Patel, "A DDoS attack triggered Azure outage — and Microsoft's defences finished the job," *The Stack*, Jul. 30, 2024. [Online]. Available: [thestack.technology/microsoft-outage](https://www.thestack.technology/microsoft-outage/). Microsoft's post-incident review is tracking ID KTY1-HW8 in the Azure status history.)
+3. Synthesize how Infrastructure as Code (IaC) acts as a protective mechanism against the configuration errors observed in the Microsoft Azure DDoS response failure. (Reference: NSFOCUS, "Breaking News: Microsoft Azure Faces Service Disruption Amidst DDoS Attack," *NSFOCUS*, Aug. 1, 2024. [Online]. Available: [nsfocusglobal.com](https://nsfocusglobal.com/breaking-news-microsoft-azure-faces-service-disruption-amidst-ddos-attack/). Microsoft's post-incident review is tracking ID KTY1-HW8 in the Azure status history.)
 
 ### Quantitative Questions
 
