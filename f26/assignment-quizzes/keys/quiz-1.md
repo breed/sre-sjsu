@@ -33,6 +33,10 @@ deductions:
 
 ```go
 func PrintUtilization(gb float64, tpuUtilFunc func(gb float64) float64) {
+	if gb <= 0 {
+		fmt.Println("No memory")
+		return
+	}
 	util := tpuUtilFunc(gb)
 	watts := util * 350.0
 	fmt.Printf("At %.0fG the TPU is %.0f%% used drawing %.0f watts\n", gb, util*100, watts)
@@ -41,6 +45,7 @@ func PrintUtilization(gb float64, tpuUtilFunc func(gb float64) float64) {
 
 full credit needs:
 
+- prints `No memory` and returns without calling `tpuUtilFunc` when `gb <= 0`
 - calls `tpuUtilFunc(gb)` to get the utilization
 - turns the utilization into a percentage (`util * 100`)
 - computes the watts as `util * 350`
@@ -53,6 +58,8 @@ deductions:
 - prints decimals (`At 32.000000G ...`, `50.000000%`), values otherwise right: -3
 - verb mismatch (`%d` on a `float64`) or a missing `%%` for the percent sign, values otherwise right: -3
 - message wording differs (missing `G`, missing `watts`, reordered), values otherwise right: -3
+- checks `gb < 0` instead of `gb <= 0`, or prints `No memory` but falls through and also prints the utilization line: -3
+- no `No memory` case at all: -8
 - percentage scaled by something other than 100, or watts by something other than 350: -8
 - uses `gb` or a made-up constant as the utilization instead of calling `tpuUtilFunc`: -8
 - returns the values or the string instead of printing: -8
