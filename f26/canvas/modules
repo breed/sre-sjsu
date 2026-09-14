@@ -28,5 +28,6 @@
 # Week 5: Remote Procedure Calls
   * Reading: Formats for Encoding Data (Designing Data-Intensive Applications, 2nd ed., Ch. 5); ExternalUrl; newtab=True; url=https://learning.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch05.html#sec_encoding_formats
   * Reading: Dataflow Through Services (Designing Data-Intensive Applications, 2nd ed., Ch. 5); ExternalUrl; newtab=True; url=https://learning.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch05.html#sec_encoding_dataflow_rpc
+  * Week 5 Study Guide; Page
   * Remote Procedure Calls Quiz; Quiz
   * Incident Postmortem: cs30.app Certificate Expiration; Assignment
