@@ -43,8 +43,6 @@ Some background the log assumes you already know:
 
 Look at the system logs at the end carefully. There are **two** runs in them. They did not do the same thing.
 
-One ground rule: the log has real people in it, including me. Write about what the *setup* allowed to happen, not about who should have been paying more attention. Any of us would have had the same afternoon.
-
 ## 3. What to Submit
 
 Submit as a Canvas text entry. Answer in your own words and at whatever length the question deserves.
