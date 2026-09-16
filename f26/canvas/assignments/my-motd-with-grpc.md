@@ -17,13 +17,13 @@ published: true
 
 **Due:** Wednesday, October 7, 2026 at 1:00 PM
 
-**Questions and issues:** post to [Discussion: My MoTD with gRPC](DISCUSSION_URL)
+**Questions and issues:** post to [Discussion: My MoTD with gRPC](https://sjsu.instructure.com/courses/1632479/discussion_topics/5938120)
 
 ---
 
 ## 1. Objective
 
-In [Terraforming my MoTD](ASSIGNMENT_URL) you built a two-tier service: a Go web server that talked directly to MySQL, with a shared token standing in for authentication. That works for exactly one user, and every line of code that can reach the database also sits on a port exposed to the world.
+In [Terraforming my MoTD](https://sjsu.instructure.com/courses/1632479/assignments/7911517) you built a two-tier service: a Go web server that talked directly to MySQL, with a shared token standing in for authentication. That works for exactly one user, and every line of code that can reach the database also sits on a port exposed to the world.
 
 In this lab you split that service into **three tiers**:
 
