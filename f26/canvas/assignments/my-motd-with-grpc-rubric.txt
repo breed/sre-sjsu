@@ -1,0 +1,13 @@
+My MoTD with gRPC Rubric (20 pts)
+* Service Definition (4 pts): proto/motd.proto defines the Motd service with CreateAccount, GetAccount, SetMessage, and ListMessages; the authenticated email is field 1 of every request message; CreateAccount takes a requested id and every reply reports success; messages and ListMessages entries are keyed by id and carry no email; the generated motdpb package is checked in.
+  - Full Marks (4 pts)
+  - No Marks (0 pts)
+* Three Tiers in OpenTofu (5 pts): motd_svc and motd_data networks with the service container on both, the frontend on motd_svc only, and mysql on motd_data only; mysql publishes no host port; the service port is published only when expose_grpc is true; the database password reaches the service and not the frontend.
+  - Full Marks (5 pts)
+  - No Marks (0 pts)
+* Service Tier (6 pts): gRPC server is the only program holding a SQL connection; a workable schema keyed by id; a new account's message starts at "No plans"; a taken id and an email that already holds a different id both come back success = false; GetAccount returns the id for an email that has an account and success = false for one that does not; the same email reclaiming its own id succeeds without disturbing the stored message; empty fields return InvalidArgument as a gRPC status.
+  - Full Marks (6 pts)
+  - No Marks (0 pts)
+* Web Tier with OAuth (5 pts): Google sign-in with a verified state parameter, session cookie, GetAccount after the callback routing a new user to the id-claiming page and everyone else to /, a claim page that handles a taken id, GET / shows the user's message and everyone else's through ListMessages, POST /message uses the session email, no SQL in the frontend, and no email accepted from client input.
+  - Full Marks (5 pts)
+  - No Marks (0 pts)
