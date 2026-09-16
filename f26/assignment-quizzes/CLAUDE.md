@@ -11,6 +11,7 @@ quizzes are named `quiz-N.md` where N is the quiz number. quiz numbers run in du
 |------|------------------------------------------------------|
 | 1    | Modeling Workload Runtime Parameters and Cluster PUE |
 | 2    | Terraforming my MoTD                                 |
+| 3    | My MoTD with gRPC                                    |
 
 each quiz has a canvas gradebook column in the `Quiz` group named `Quiz for ASSIGNMENT (in-class)`: 100 points, submission type `none`, published, with due and until set to the end of the class period the quiz is given in (2:30 PM). `canvas-sak update-assignment --create --assignment-group Quiz` cannot make it --- `Quiz` is a substring of `Chapter Quizzes`, so the group filter is ambiguous --- create it through the canvas API instead.
 
