@@ -49,4 +49,5 @@ exam: 1
 
 22. (2 points) What is a problem with using built-in serialization in languages like Java, Python, and Ruby?
 
-23. (2 points) How do you make do you get exactly once delivery with pub/sub?
+23. (2 points) How do you get exactly once delivery with pub/sub?
+
