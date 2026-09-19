@@ -5,8 +5,8 @@ canvas course content for SRE
 # tools
 
 - `canvas-sak` from pypi. commands default to dryrun; add --no-dryrun to apply. use --inactive where supported because the FA26 term has not started
-    - upload study guides: `canvas-sak upload-course-content --pages --no-dryrun COURSE_NAME
-    - upload modules: `canvas-sak upload-course-content --modules --no-dryrun COURSE_NAME
+    - upload study guides: `canvas-sak upload-course-content --pages --no-dryrun COURSE_NAME` (run from the `canvas` directory; it reads `./pages`)
+    - upload modules: `canvas-sak upload-course-content --modules --no-dryrun COURSE_NAME` (run from the `canvas` directory; it reads `./modules`)
     - upload a quiz: `canvas-sak upload-qti-quiz COURSE_NAME quizzes/NAME.zip` (needs the fix from canvas_sak PR #7 to find future-term courses)
     - set due dates: `canvas-sak set-due-dates --inactive --no-dryrun COURSE_NAME dates.txt`
     - set visible navigation items: `canvas-sak settings-navigation update COURSE_NAME --inactive --no-dryrun < NAVIGATION_ITEMS.lst`
@@ -74,7 +74,7 @@ Each chapter has a quiz with 24 multiple choice questions. the questions should 
 - validate each quiz compiles with text2qti before asking for review
 - the quiz is due at 1PM the day that the chapter is first covered in class, and the until date matches the due date
 - the quiz becomes available (available date) 10 days before it is due
-- chapter quizzes allow 3 attempts (`canvas-sak update-quiz COURSE_NAME "Quiz" --all --attempts 3`) keeping the highest score
+- chapter quizzes allow 3 attempts (`canvas-sak update-quiz COURSE_NAME "Quiz" --all --attempts 3` (no dryrun flag; it applies immediately)) keeping the highest score
 - ask for the quizzes to be reviewed before uploading
 - the files should start with the following header where TITLE is the title of the chapter:
         Quiz Title: TITLE Quiz
@@ -103,6 +103,7 @@ Each chapter has a quiz with 24 multiple choice questions. the questions should 
 - when appropriate, suggest experiments to run or programs to write
 - the questions should be ordered according to the order their answers appear in the text
 - the study guide should only have questions to suggestions for experiments, it should not have notes or answers
+- don't change existing study guides, but new study guides should have between 15-25 question depending on content density of the reading
 
 # assignment discussions
 
