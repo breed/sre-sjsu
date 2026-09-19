@@ -12,7 +12,7 @@ block and its key in `keys/exam-Nb.md`.
 
 | exam | date          | covers  |
 |------|---------------|---------|
-| 1    | Mon, Sep 28   | weeks 1--5 (week 6 has no study guide yet) |
+| 1    | Mon, Sep 28   | weeks 1--6 |
 | 2    | Wed, Oct 28   | weeks 7--10 |
 
 # content
