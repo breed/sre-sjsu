@@ -65,6 +65,9 @@ Generate the token using the **random_password** resource like the database pass
 You will also need to get the token into a `motd.ini` file to be used by the client.
 Make OpenTofu generate `motd.ini` in a config directory --- `config/motd.ini` --- that can be copied to `~/.config/motd.ini` before you run your client.
 
+**Continue to use the `port` terraform variable from the example in the book.**
+We will change the port number for testing, so make sure that you don't change the name and that you continue to use that variable.
+
 ## 5. The `mymotd` Command-Line Client
 
 Write a Go command-line program called **`mymotd`** in a `motd/app` subdirectory (`motd/app/mymotd`).
