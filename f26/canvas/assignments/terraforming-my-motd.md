@@ -60,11 +60,16 @@ Your Go web server (in `motd/app`) supports two things:
 
     If the token matches the token configured in `~/.config/motd.ini`, the message in the database is updated (and subsequent requests to `/` show the new message). If the token does not match, the message is **not** updated and the server responds with an error status.
 
-The server gets its expected token from your OpenTofu configuration: read the token from `~/.config/motd.ini` in your configuration and pass it into the web container (for example, as an environment variable treated as `sensitive`) — the same "a configuration sometimes has to produce values" idea the chapter uses for the database password.
+The server needs to get the token to use from your OpenTofu configuration.
+Generate the token using the **random_password** resource like the database password is generated.
+You will also need to get the token into a `motd.ini` file to be used by the client.
+Make OpenTofu generate `motd.ini` in a config directory --- `config/motd.ini` --- that can be copied to `~/.config/motd.ini` before you run your client.
 
 ## 5. The `mymotd` Command-Line Client
 
-Write a Go command-line program called **`mymotd`** in a `motd/app` subdirectory (`motd/app/mymotd`). It:
+Write a Go command-line program called **`mymotd`** in a `motd/app` subdirectory (`motd/app/mymotd`).
+It will run outside of the docker container
+It:
 
 - reads `~/.config/motd.ini` for the keys **`token`**, **`host`**, and **`port`** (use exactly those key names), for example:
 
@@ -81,9 +86,10 @@ Example session:
 $ cd motd
 $ tofu init
 $ tofu apply
+$ cp config/motd.ini ~/.config/motd.ini
 $ curl localhost:8080/
 No plans
-$ ./mymotd "Study for the midterm"
+$ go run app/mymotd/main.go "Study for the midterm"
 $ curl localhost:8080/
 Study for the midterm
 ```
