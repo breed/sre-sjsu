@@ -41,12 +41,10 @@
   * Reading: Addressing Cascading Failures (SRE Book, Ch. 22); ExternalUrl; newtab=True; url=https://sre.google/sre-book/addressing-cascading-failures/
   * Week 7 Study Guide; Page
   * Cascading Failures Quiz; Quiz
-  * Discussion: Week 7: Cascading Failures; Discussion
 # Week 8: Managing Critical State
   * Reading: Managing Critical State: Distributed Consensus for Reliability (SRE Book, Ch. 23); ExternalUrl; newtab=True; url=https://sre.google/sre-book/managing-critical-state/
   * Week 8 Study Guide; Page
   * Managing Critical State Quiz; Quiz
-  * Discussion: Week 8: Managing Critical State; Discussion
 # Week 9: Configuration Design
   * Reading: Configuration Design and Best Practices (SRE Workbook, Ch. 14); ExternalUrl; newtab=True; url=https://sre.google/workbook/configuration-design/
   * Supplementary Reading: Configuration Specifics (SRE Workbook, Ch. 15); ExternalUrl; newtab=True; url=https://sre.google/workbook/configuration-specifics/
@@ -104,6 +102,5 @@
   * Reading: Effective Troubleshooting (SRE Book, Ch. 12); ExternalUrl; newtab=True; url=https://sre.google/sre-book/effective-troubleshooting/
   * Week 15 Study Guide; Page
   * Debugging and Troubleshooting Quiz; Quiz
-  * Discussion: Week 15: Debugging and Troubleshooting; Discussion
 # Final Exam
   * Final Exam; Assignment
