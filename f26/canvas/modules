@@ -1,7 +1,3 @@
-# Exams
-  * Midterm 1; Assignment
-  * Midterm 2; Assignment
-  * Final Exam; Assignment
 # Week 1: Introduction: Course Purpose, Objectives, Structure
   * Reading: Introduction (SRE Book, Ch. 1); ExternalUrl; newtab=True; url=https://sre.google/sre-book/introduction/
   * Reading: The Evolution of Automation at Google (SRE Book, Ch. 7); ExternalUrl; newtab=True; url=https://sre.google/sre-book/automation-at-google/
@@ -39,6 +35,8 @@
   * Reading: Transmitting Event Streams (Designing Data-Intensive Applications, 2nd ed., Ch. 12); ExternalUrl; newtab=True; url=https://learning.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch12.html#sec_stream_transmit
   * Week 6 Study Guide; Page
   * Pub/Sub Quiz; Quiz
+# Midterm 1
+  * Midterm 1; Assignment
 # Week 7: Cascading Failures
   * Reading: Addressing Cascading Failures (SRE Book, Ch. 22); ExternalUrl; newtab=True; url=https://sre.google/sre-book/addressing-cascading-failures/
   * Week 7 Study Guide; Page
@@ -62,6 +60,8 @@
   * Week 10 Study Guide; Page
   * Release Engineering Quiz; Quiz
   * Discussion: Week 10: Release Engineering; Discussion
+# Midterm 2
+  * Midterm 2; Assignment
 # Week 11: Identifying and Setting Service Level Objectives (SLOs)
   * Reading: Implementing SLOs (SRE Workbook, Ch. 2); ExternalUrl; newtab=True; url=https://sre.google/workbook/implementing-slos/
   * Reading: SLO Engineering Case Studies (SRE Workbook, Ch. 3); ExternalUrl; newtab=True; url=https://sre.google/workbook/slo-engineering-case-studies/
@@ -105,3 +105,5 @@
   * Week 15 Study Guide; Page
   * Debugging and Troubleshooting Quiz; Quiz
   * Discussion: Week 15: Debugging and Troubleshooting; Discussion
+# Final Exam
+  * Final Exam; Assignment
