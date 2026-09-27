@@ -35,6 +35,7 @@
   * Reading: Transmitting Event Streams (Designing Data-Intensive Applications, 2nd ed., Ch. 12); ExternalUrl; newtab=True; url=https://learning.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch12.html#sec_stream_transmit
   * Week 6 Study Guide; Page
   * Pub/Sub Quiz; Quiz
+  * Midterm 1; Assignment
 # Week 7: Cascading Failures
   * Reading: Addressing Cascading Failures (SRE Book, Ch. 22); ExternalUrl; newtab=True; url=https://sre.google/sre-book/addressing-cascading-failures/
   * Week 7 Study Guide; Page
@@ -54,6 +55,7 @@
   * Supplementary Reading: Canary Analysis Service (ACM Queue); ExternalUrl; newtab=True; url=https://static.googleusercontent.com/media/sre.google/en//static/pdf/canary_analysis.pdf
   * Week 10 Study Guide; Page
   * Release Engineering Quiz; Quiz
+  * Midterm 2; Assignment
 # Week 11: Identifying and Setting Service Level Objectives (SLOs)
   * Reading: Implementing SLOs (SRE Workbook, Ch. 2); ExternalUrl; newtab=True; url=https://sre.google/workbook/implementing-slos/
   * Reading: SLO Engineering Case Studies (SRE Workbook, Ch. 3); ExternalUrl; newtab=True; url=https://sre.google/workbook/slo-engineering-case-studies/
@@ -92,3 +94,4 @@
   * Reading: Effective Troubleshooting (SRE Book, Ch. 12); ExternalUrl; newtab=True; url=https://sre.google/sre-book/effective-troubleshooting/
   * Week 15 Study Guide; Page
   * Debugging and Troubleshooting Quiz; Quiz
+  * Final Exam; Assignment
