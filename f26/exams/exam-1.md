@@ -4,7 +4,7 @@ exam: 1
 
 1. (50 points) 50 points minimum. (You don't need to do anything for this question.)
 
-2. (2 points) In one sentence, what makes a task toil?
+2. (2 points) In one sentence, define toil in the context of SRE?
 
 3. (2 points) List the two of the four golden signals of monitoring.
 
@@ -22,7 +22,7 @@ exam: 1
 
 9. (2 points) What is something positive and something negative about over committing resources?
 
-10. (2 points) What is something positive and something negative about under committing resources?
+10. (2 points) Give an example of two components that look independent but sit in the same failure domain.
 
 11. (2 points) What is overcommitment on a virtualized host, and what risk does it introduce?
 
@@ -50,11 +50,11 @@ exam: 1
 
 23. (2 points) What is a problem with using built-in serialization in languages like Java, Python, and Ruby?
 
-24. (2 points) The lecture gave three kinds of decoupling that motivate pub/sub. Name two.
+24. (2 points) Producers are publishing faster than consumers can process. Name the three things a messaging system can do about it, and say which one a TCP connection does.
 
-25. (2 points) Producers are publishing faster than consumers can process. Name the three things a messaging system can do about it, and say which one a TCP connection does.
+25. (2 points) How do you get exactly once delivery with pub/sub?
 
-26. (2 points) How do you get exactly once delivery with pub/sub?
+26. (2 points) Explain why combining load balancing with redelivery can cause messages from one producer to be processed out of order, even in a broker that tries to preserve order.
 
-27. (2 bonus points) Explain why combining load balancing with redelivery can cause messages from one producer to be processed out of order, even in a broker that tries to preserve order.
+27. (2 bonus points) The lecture gave three kinds of decoupling that motivate pub/sub. Name two.
 
