@@ -12,6 +12,8 @@ exam: 1
 
 5. (2 points) SRE aims for sub-linear scaling. Explain what that means? (You may use up to 3 sentences, but you will probably need less.)
 
+   \vspace{0.4in}
+
 6. (2 points) A datacenter draws 60 MW at the utility meter, and its IT equipment --- servers, storage, and network gear --- accounts for 40 MW of that. Compute the PUE.
 
    \vspace{0.4in}
