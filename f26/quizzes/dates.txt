@@ -5,3 +5,12 @@ Discussion: Week 3: Compute: from single-processor to multi-processor to Cloud	a
 Discussion: Week 4: Communication: networking topology	available=2026-09-02-13:00,due=2026-09-09-13:00,until=2026-09-09-13:00
 Remote Procedure Calls Quiz	available=2026-09-06-13:00,due=2026-09-16-13:00,until=2026-09-16-13:00
 Pub/Sub Quiz	available=2026-09-13-13:00,due=2026-09-23-13:00,until=2026-09-23-13:00
+Cascading Failures Quiz	available=2026-09-20-13:00,due=2026-09-30-13:00,until=2026-09-30-13:00
+Managing Critical State Quiz	available=2026-09-27-13:00,due=2026-10-07-13:00,until=2026-10-07-13:00
+Configuration Design Quiz	available=2026-10-04-13:00,due=2026-10-14-13:00,until=2026-10-14-13:00
+Release Engineering Quiz	available=2026-10-11-13:00,due=2026-10-21-13:00,until=2026-10-21-13:00
+Service Level Objectives Quiz	available=2026-10-23-13:00,due=2026-11-02-13:00,until=2026-11-02-13:00
+Monitoring Distributed Systems Quiz	available=2026-10-30-13:00,due=2026-11-09-13:00,until=2026-11-09-13:00
+Managing Incidents Quiz	available=2026-11-08-13:00,due=2026-11-18-13:00,until=2026-11-18-13:00
+SRE Engagement Model Quiz	available=2026-11-20-13:00,due=2026-11-30-13:00,until=2026-11-30-13:00
+Debugging and Troubleshooting Quiz	available=2026-11-27-13:00,due=2026-12-07-13:00,until=2026-12-07-13:00

@@ -103,7 +103,7 @@ Each chapter has a quiz with 24 multiple choice questions. the questions should 
 - when appropriate, suggest experiments to run or programs to write
 - the questions should be ordered according to the order their answers appear in the text
 - the study guide should only have questions to suggestions for experiments, it should not have notes or answers
-- don't change existing study guides, but new study guides should have between 15-25 question depending on content density of the reading
+- don't change existing study guides, but new study guides should average about 15 questions and never exceed 20; scale the count to the density of the reading and merge related questions so every key concept is still covered
 
 # assignment discussions
 
