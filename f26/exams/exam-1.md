@@ -34,20 +34,27 @@ exam: 1
 
 15. (2 points) In a protocol buffers schema, which part of a field's definition can you change freely and which can you never change? Why?
 
-16. (2 points) A client's RPC times out. What do you not know, and what property must the operation have before the client can safely retry?
+16. (2 points) A client's RPC times out. What do you not know?
 
-17. (2 points) Leslie Lamport wrote: "A distributed system is one in which the failure of a computer you didn't even know existed can render your own computer unusable." In one sentence, explain what that means?
+17. (2 points) What property must the operation have before the client can safely retry?
 
-18. (2 points) Distributing a system across many machines buys you something and costs you something. Name one of each.
+18. (2 points) Leslie Lamport wrote: "A distributed system is one in which the failure of a computer you didn't even know existed can render your own computer unusable." In one sentence, explain what that means?
 
+19. (2 points) Distributing a system across many machines buys you something and costs you something. Name one of each.
 
-19. (2 points) What does it mean to drain a cluster, and name one situation where draining is the right response?
+20. (2 points) What does it mean to drain a cluster, and name one situation where draining is the right response?
 
-20. (2 points) Why is DNS a poor way to find service instances? In other words, why did Google build a naming service based on Chubby? (Other large tech companies also have similar naming services.)
+21. (2 points) Why is DNS a poor way to find service instances? In other words, why did Google build a naming service based on Chubby? (Other large tech companies also have similar naming services.)
 
-21. (2 points) Give an example of forward compatibility in RPCs.
+22. (2 points) Give an example of forward compatibility in RPCs.
 
-22. (2 points) What is a problem with using built-in serialization in languages like Java, Python, and Ruby?
+23. (2 points) What is a problem with using built-in serialization in languages like Java, Python, and Ruby?
 
-23. (2 points) How do you get exactly once delivery with pub/sub?
+24. (2 points) The lecture gave three kinds of decoupling that motivate pub/sub. Name two.
+
+25. (2 points) Producers are publishing faster than consumers can process. Name the three things a messaging system can do about it, and say which one a TCP connection does.
+
+26. (2 points) How do you get exactly once delivery with pub/sub?
+
+27. (2 bonus points) Explain why combining load balancing with redelivery can cause messages from one producer to be processed out of order, even in a broker that tries to preserve order.
 

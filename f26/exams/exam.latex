@@ -44,4 +44,8 @@ $body$
 \vspace{1cm}
 Student ID: \underline{\hspace{4cm}}
 Signature: \underline{\hspace{5cm}}
+$if(pointtotal)$
+
+\vspace{0.5\baselineskip}\hfill\textbf{$pointtotal$}
+$endif$
 \end{document}
