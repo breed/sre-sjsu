@@ -16,7 +16,7 @@ The semester has 29 meetings, but 15 content weeks × 2 presentations + 2 in-cla
 
 - **Week 1 (Introduction)** — one session on the Wednesday-only first week
 - **Week 6 (Messages: Pub Sub)** — one session, immediately before Midterm 1
-- **Week 15 (Debugging a distributed system)** — one capstone session on the last day of class
+- **Week 15 (Debugging and Troubleshooting)** — one capstone session on the last day of class
 
 Everything else gets its full two presentations. The midterms fall at sessions 11 and 20 of 29, splitting the semester into three roughly equal blocks of 10–11, 9, and 9 sessions.
 
@@ -36,26 +36,26 @@ Everything else gets its full two presentations. The midterms fall at sessions 1
 | 9 | Sep 21 | Mon | Week 5: Network Protocols and RPCs | Presentation 2 |
 | 10 | Sep 23 | Wed | Week 6: Messages: Pub Sub | Presentations 1 & 2 (combined) |
 | 11 | Sep 28 | Mon | **Midterm 1** | in class; covers weeks 1–6 |
-| 12 | Sep 30 | Wed | Week 7: Storage and Storage Patterns | Presentation 1 |
-| 13 | Oct 5 | Mon | Week 7: Storage and Storage Patterns | Presentation 2 |
-| 14 | Oct 7 | Wed | Week 8: Data, consistency, and consensus | Presentation 1 |
-| 15 | Oct 12 | Mon | Week 8: Data, consistency, and consensus | Presentation 2 |
-| 16 | Oct 14 | Wed | Week 9: Failure Modes | Presentation 1 |
-| 17 | Oct 19 | Mon | Week 9: Failure Modes | Presentation 2 |
-| 18 | Oct 21 | Wed | Week 10: Deployments: Builds, Canary, Rollouts, Rollbacks | Presentation 1 |
-| 19 | Oct 26 | Mon | Week 10: Deployments: Builds, Canary, Rollouts, Rollbacks | Presentation 2 |
+| 12 | Sep 30 | Wed | Week 7: Cascading Failures | Presentation 1 |
+| 13 | Oct 5 | Mon | Week 7: Cascading Failures | Presentation 2 |
+| 14 | Oct 7 | Wed | Week 8: Managing Critical State | Presentation 1 |
+| 15 | Oct 12 | Mon | Week 8: Managing Critical State | Presentation 2 |
+| 16 | Oct 14 | Wed | Week 9: Configuration Design | Presentation 1 |
+| 17 | Oct 19 | Mon | Week 9: Configuration Design | Presentation 2 |
+| 18 | Oct 21 | Wed | Week 10: Release Engineering | Presentation 1 |
+| 19 | Oct 26 | Mon | Week 10: Release Engineering | Presentation 2 |
 | 20 | Oct 28 | Wed | **Midterm 2** | in class; covers weeks 7–10 |
-| 21 | Nov 2 | Mon | Week 11: Identifying and Setting Service Level Objectives | Presentation 1 |
-| 22 | Nov 4 | Wed | Week 11: Identifying and Setting Service Level Objectives | Presentation 2 |
-| 23 | Nov 9 | Mon | Week 12: Measuring Reliability: Instrumentation, SLOs, Observability | Presentation 1 |
+| 21 | Nov 2 | Mon | Week 11: Identifying and Setting Service Level Objectives (SLOs) | Presentation 1 |
+| 22 | Nov 4 | Wed | Week 11: Identifying and Setting Service Level Objectives (SLOs) | Presentation 2 |
+| 23 | Nov 9 | Mon | Week 12: Monitoring Distributed Systems | Presentation 1 |
 | — | Nov 11 | Wed | *Veterans Day — no class* | |
-| 24 | Nov 16 | Mon | Week 12: Measuring Reliability: Instrumentation, SLOs, Observability | Presentation 2 |
-| 25 | Nov 18 | Wed | Week 13: Serving Live Traffic | Presentation 1 |
-| 26 | Nov 23 | Mon | Week 13: Serving Live Traffic | Presentation 2 |
+| 24 | Nov 16 | Mon | Week 12: Monitoring Distributed Systems | Presentation 2 |
+| 25 | Nov 18 | Wed | Week 13: Managing Incidents | Presentation 1 |
+| 26 | Nov 23 | Mon | Week 13: Managing Incidents | Presentation 2 |
 | — | Nov 25 | Wed | *Thanksgiving — no class* | |
-| 27 | Nov 30 | Mon | Week 14: Troubleshooting | Presentation 1 |
-| 28 | Dec 2 | Wed | Week 14: Troubleshooting | Presentation 2 |
-| 29 | Dec 7 | Mon | Week 15: Debugging a distributed system | Presentations 1 & 2 (combined) + course wrap-up |
+| 27 | Nov 30 | Mon | Week 14: SRE Engagement Model | Presentation 1 |
+| 28 | Dec 2 | Wed | Week 14: SRE Engagement Model | Presentation 2 |
+| 29 | Dec 7 | Mon | Week 15: Debugging and Troubleshooting | Presentations 1 & 2 (combined) + course wrap-up |
 
 ## Final exam
 

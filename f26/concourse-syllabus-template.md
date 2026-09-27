@@ -170,25 +170,25 @@ To encourage preparation for class, an online chapter quiz will review the conce
 | Mon, Sep 21 | Network Protocols and RPCs (2) |
 | Wed, Sep 23 | Messages: Pub Sub |
 | Mon, Sep 28 | **Midterm 1** (in class; covers weeks 1–6) |
-| Wed, Sep 30 | Storage and Storage Patterns (1) |
-| Mon, Oct 5 | Storage and Storage Patterns (2) |
-| Wed, Oct 7 | Data, consistency, and consensus (1) |
-| Mon, Oct 12 | Data, consistency, and consensus (2) |
-| Wed, Oct 14 | Failure Modes (1) |
-| Mon, Oct 19 | Failure Modes (2) |
-| Wed, Oct 21 | Deployments: Builds, Canary, Rollouts, Rollbacks (1) |
-| Mon, Oct 26 | Deployments: Builds, Canary, Rollouts, Rollbacks (2) |
+| Wed, Sep 30 | Cascading Failures (1) |
+| Mon, Oct 5 | Cascading Failures (2) |
+| Wed, Oct 7 | Managing Critical State (1) |
+| Mon, Oct 12 | Managing Critical State (2) |
+| Wed, Oct 14 | Configuration Design (1) |
+| Mon, Oct 19 | Configuration Design (2) |
+| Wed, Oct 21 | Release Engineering (1) |
+| Mon, Oct 26 | Release Engineering (2) |
 | Wed, Oct 28 | **Midterm 2** (in class; covers weeks 7–10) |
-| Mon, Nov 2 | Identifying and Setting Service Level Objectives (1) |
-| Wed, Nov 4 | Identifying and Setting Service Level Objectives (2) |
-| Mon, Nov 9 | Measuring Reliability: Instrumentation, SLOs, Observability (1) |
+| Mon, Nov 2 | Identifying and Setting Service Level Objectives (SLOs) (1) |
+| Wed, Nov 4 | Identifying and Setting Service Level Objectives (SLOs) (2) |
+| Mon, Nov 9 | Monitoring Distributed Systems (1) |
 | Wed, Nov 11 | No class — Veterans Day |
-| Mon, Nov 16 | Measuring Reliability: Instrumentation, SLOs, Observability (2) |
-| Wed, Nov 18 | Serving Live Traffic (1) |
-| Mon, Nov 23 | Serving Live Traffic (2) |
+| Mon, Nov 16 | Monitoring Distributed Systems (2) |
+| Wed, Nov 18 | Managing Incidents (1) |
+| Mon, Nov 23 | Managing Incidents (2) |
 | Wed, Nov 25 | No class — Thanksgiving |
-| Mon, Nov 30 | Troubleshooting (1) |
-| Wed, Dec 2 | Troubleshooting (2) |
-| Mon, Dec 7 | Debugging a distributed system; course wrap-up |
+| Mon, Nov 30 | SRE Engagement Model (1) |
+| Wed, Dec 2 | SRE Engagement Model (2) |
+| Mon, Dec 7 | Debugging and Troubleshooting; course wrap-up |
 
 **Final exam:** Monday, December 14, 2026, 1:00–3:00 PM. Covers weeks 11–15 plus cumulative material. (Per the SJSU final exam schedule: MW classes are Group I; a 1:30 PM start maps to the Monday, December 14, 1:00–3:00 PM slot.)
