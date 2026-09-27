@@ -14,3 +14,12 @@ Monitoring Distributed Systems Quiz	available=2026-10-30-13:00,due=2026-11-09-13
 Managing Incidents Quiz	available=2026-11-08-13:00,due=2026-11-18-13:00,until=2026-11-18-13:00
 SRE Engagement Model Quiz	available=2026-11-20-13:00,due=2026-11-30-13:00,until=2026-11-30-13:00
 Debugging and Troubleshooting Quiz	available=2026-11-27-13:00,due=2026-12-07-13:00,until=2026-12-07-13:00
+Discussion: Week 7: Cascading Failures	available=2026-09-23-13:00,due=2026-09-30-13:00,until=2026-09-30-13:00
+Discussion: Week 8: Managing Critical State	available=2026-09-30-13:00,due=2026-10-07-13:00,until=2026-10-07-13:00
+Discussion: Week 9: Configuration Design	available=2026-10-07-13:00,due=2026-10-14-13:00,until=2026-10-14-13:00
+Discussion: Week 10: Release Engineering	available=2026-10-14-13:00,due=2026-10-21-13:00,until=2026-10-21-13:00
+Discussion: Week 11: Identifying and Setting Service Level Objectives (SLOs)	available=2026-10-26-13:00,due=2026-11-02-13:00,until=2026-11-02-13:00
+Discussion: Week 12: Monitoring Distributed Systems	available=2026-11-02-13:00,due=2026-11-09-13:00,until=2026-11-09-13:00
+Discussion: Week 13: Managing Incidents	available=2026-11-11-13:00,due=2026-11-18-13:00,until=2026-11-18-13:00
+Discussion: Week 14: SRE Engagement Model	available=2026-11-23-13:00,due=2026-11-30-13:00,until=2026-11-30-13:00
+Discussion: Week 15: Debugging and Troubleshooting	available=2026-11-30-13:00,due=2026-12-07-13:00,until=2026-12-07-13:00

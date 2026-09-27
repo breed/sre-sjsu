@@ -1,3 +1,7 @@
+# Exams
+  * Midterm 1; Assignment
+  * Midterm 2; Assignment
+  * Final Exam; Assignment
 # Week 1: Introduction: Course Purpose, Objectives, Structure
   * Reading: Introduction (SRE Book, Ch. 1); ExternalUrl; newtab=True; url=https://sre.google/sre-book/introduction/
   * Reading: The Evolution of Automation at Google (SRE Book, Ch. 7); ExternalUrl; newtab=True; url=https://sre.google/sre-book/automation-at-google/
@@ -35,27 +39,29 @@
   * Reading: Transmitting Event Streams (Designing Data-Intensive Applications, 2nd ed., Ch. 12); ExternalUrl; newtab=True; url=https://learning.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch12.html#sec_stream_transmit
   * Week 6 Study Guide; Page
   * Pub/Sub Quiz; Quiz
-  * Midterm 1; Assignment
 # Week 7: Cascading Failures
   * Reading: Addressing Cascading Failures (SRE Book, Ch. 22); ExternalUrl; newtab=True; url=https://sre.google/sre-book/addressing-cascading-failures/
   * Week 7 Study Guide; Page
   * Cascading Failures Quiz; Quiz
+  * Discussion: Week 7: Cascading Failures; Discussion
 # Week 8: Managing Critical State
   * Reading: Managing Critical State: Distributed Consensus for Reliability (SRE Book, Ch. 23); ExternalUrl; newtab=True; url=https://sre.google/sre-book/managing-critical-state/
   * Week 8 Study Guide; Page
   * Managing Critical State Quiz; Quiz
+  * Discussion: Week 8: Managing Critical State; Discussion
 # Week 9: Configuration Design
   * Reading: Configuration Design and Best Practices (SRE Workbook, Ch. 14); ExternalUrl; newtab=True; url=https://sre.google/workbook/configuration-design/
   * Supplementary Reading: Configuration Specifics (SRE Workbook, Ch. 15); ExternalUrl; newtab=True; url=https://sre.google/workbook/configuration-specifics/
   * Week 9 Study Guide; Page
   * Configuration Design Quiz; Quiz
+  * Discussion: Week 9: Configuration Design; Discussion
 # Week 10: Release Engineering
   * Reading: Canarying Releases (SRE Workbook, Ch. 16); ExternalUrl; newtab=True; url=https://sre.google/workbook/canarying-releases/
   * Supplementary Reading: Release Engineering (SRE Book, Ch. 8); ExternalUrl; newtab=True; url=https://sre.google/sre-book/release-engineering/
   * Supplementary Reading: Canary Analysis Service (ACM Queue); ExternalUrl; newtab=True; url=https://static.googleusercontent.com/media/sre.google/en//static/pdf/canary_analysis.pdf
   * Week 10 Study Guide; Page
   * Release Engineering Quiz; Quiz
-  * Midterm 2; Assignment
+  * Discussion: Week 10: Release Engineering; Discussion
 # Week 11: Identifying and Setting Service Level Objectives (SLOs)
   * Reading: Implementing SLOs (SRE Workbook, Ch. 2); ExternalUrl; newtab=True; url=https://sre.google/workbook/implementing-slos/
   * Reading: SLO Engineering Case Studies (SRE Workbook, Ch. 3); ExternalUrl; newtab=True; url=https://sre.google/workbook/slo-engineering-case-studies/
@@ -69,6 +75,7 @@
   * Supplementary Reading: Know Thy Enemy: How to Prioritize and Communicate Risks (CRE Life Lessons); ExternalUrl; newtab=True; url=https://cloud.google.com/blog/products/gcp/know-thy-enemy-how-to-prioritize-and-communicate-risks-cre-life-lessons
   * Week 11 Study Guide; Page
   * Service Level Objectives Quiz; Quiz
+  * Discussion: Week 11: Identifying and Setting Service Level Objectives (SLOs); Discussion
 # Week 12: Monitoring Distributed Systems
   * Reading: Monitoring Distributed Systems (SRE Book, Ch. 6); ExternalUrl; newtab=True; url=https://sre.google/sre-book/monitoring-distributed-systems/
   * Reading: Monitoring (SRE Workbook, Ch. 4); ExternalUrl; newtab=True; url=https://sre.google/workbook/monitoring/
@@ -78,6 +85,7 @@
   * Supplementary Reading: Reimagining Correctness SLOs: When 100% Means Failure (USENIX login magazine); ExternalUrl; newtab=True; url=https://www.usenix.org/publications/loginonline/reimagining-correctness-slos-when-100-means-failure
   * Week 12 Study Guide; Page
   * Monitoring Distributed Systems Quiz; Quiz
+  * Discussion: Week 12: Monitoring Distributed Systems; Discussion
 # Week 13: Managing Incidents
   * Reading: Incident Response (SRE Workbook, Ch. 9); ExternalUrl; newtab=True; url=https://sre.google/workbook/incident-response/
   * Supplementary Reading: Generic Mitigations (O'Reilly); ExternalUrl; newtab=True; url=https://www.oreilly.com/content/generic-mitigations/
@@ -85,13 +93,15 @@
   * Supplementary Reading: Postmortem Culture: Learning from Failure (SRE Book, Ch. 15); ExternalUrl; newtab=True; url=https://sre.google/sre-book/postmortem-culture/
   * Week 13 Study Guide; Page
   * Managing Incidents Quiz; Quiz
+  * Discussion: Week 13: Managing Incidents; Discussion
 # Week 14: SRE Engagement Model
   * Reading: SRE Engagement Model (SRE Workbook, Ch. 18); ExternalUrl; newtab=True; url=https://sre.google/workbook/engagement-model/
   * Supplementary Reading: Organizational Change Management in SRE (SRE Workbook, Ch. 21); ExternalUrl; newtab=True; url=https://sre.google/workbook/organizational-change/
   * Week 14 Study Guide; Page
   * SRE Engagement Model Quiz; Quiz
+  * Discussion: Week 14: SRE Engagement Model; Discussion
 # Week 15: Debugging and Troubleshooting
   * Reading: Effective Troubleshooting (SRE Book, Ch. 12); ExternalUrl; newtab=True; url=https://sre.google/sre-book/effective-troubleshooting/
   * Week 15 Study Guide; Page
   * Debugging and Troubleshooting Quiz; Quiz
-  * Final Exam; Assignment
+  * Discussion: Week 15: Debugging and Troubleshooting; Discussion
