@@ -33,7 +33,7 @@ In this lab you split that service into **three tiers**:
                                      motd_svc              motd_data
 ```
 
-The frontend authenticates a real person with Google and holds no database credentials at all. The new middle tier owns the database, exposes four RPCs defined in a `.proto` file, and is reachable only from the frontend. The message of the day becomes **per user**: anyone with a Google account can sign in, claim an id, and post a message, and everyone can read everyone else's.
+The frontend authenticates a real person through an OpenID Connect provider (Google, for your own testing) and holds no database credentials at all. The new middle tier owns the database, exposes four RPCs defined in a `.proto` file, and is reachable only from the frontend. The message of the day becomes **per user**: anyone with an account at the provider can sign in, claim an id, and post a message, and everyone can read everyone else's.
 
 Three things to watch for as you build it:
 
@@ -61,7 +61,7 @@ motd-rpc/
 └── seed/               your schema
 ```
 
-Use a single Go module rooted at `motd-rpc/` so the generated protobuf package is shared by both programs, and give both Dockerfiles a build context of `motd-rpc/`:
+Use a single Go module rooted at `motd-rpc/`, with the module path **`sjsu.edu/motdrpc`**, so the generated protobuf package is shared by both programs and the graders' tests can import it. Give both Dockerfiles a build context of `motd-rpc/`:
 
 ```hcl
 build {
@@ -109,7 +109,7 @@ message Entry {
 }
 ```
 
-An account is an association between a Google email and the unique id the user asked for. **Everything else is keyed by the id.** Messages are stored under the id and listed under the id: an email appears nowhere in a message and nowhere in a `ListMessages` reply. A user's id is public; their email is not.
+An account is an association between an email and the unique id the user asked for. **Everything else is keyed by the id.** Messages are stored under the id and listed under the id: an email appears nowhere in a message and nowhere in a `ListMessages` reply. A user's id is public; their email is not.
 
 What each call has to do:
 
@@ -126,7 +126,7 @@ An empty email, an empty `requested_id`, or an empty message is a malformed requ
 
 ## 4. The Service Tier
 
-`service/main.go` is a gRPC server listening on the port in `var.grpc_port` (default 50051). It is the only program in the system that opens a SQL connection, and the random database password is passed to its container and to nothing else.
+`service/main.go` is a gRPC server listening on the port in `var.grpc_port` (default 50051). It is the only program in the system that opens a SQL connection. It takes its database settings from **`DB_`-prefixed environment variables** — `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` — and the random database password is passed to its container and to nothing else. The graders inspect both containers' environments: the service must carry `DB_` variables, and the frontend must carry none.
 
 Two decisions are yours, and both should be visible in the code:
 
@@ -137,30 +137,36 @@ Two decisions are yours, and both should be visible in the code:
 
 `app/main.go` keeps the web pages but replaces every SQL query with a gRPC call:
 
-- **`GET /`** — signed out, show a sign-in link. Signed in, show your current message, a form to change it, and the list of everyone's messages from `ListMessages`.
-- **`GET /login`** — redirect to Google's authorization endpoint with a random `state` value you remember and check on the way back.
-- **`GET /auth/callback`** — verify `state`, exchange the code, pull the verified email out of the response, set a session cookie, and call `GetAccount` to decide where to send them: to `/claim` if they have no id yet, otherwise to `/`.
-- **`GET /claim` and `POST /claim`** — ask a new user for an id and pass it to `CreateAccount` as `requested_id`.
-- **`POST /message`** — call `SetMessage` with the email **from the session**.
+- **`GET /`** — signed out, respond 200 with a link to `/login` inviting the visitor to sign in. Signed in, show your current message, a form to change it, and the list of everyone's messages from `ListMessages`: every user's id and message, including your own.
+- **`GET /login`** — redirect to the authorization endpoint (`auth_url` below) with `client_id`, `redirect_uri`, a `scope` that includes `email`, and a random `state` value you remember and check on the way back. A different `state` every time.
+- **`GET /auth/callback`** — verify `state`, exchange the code at `token_url`, fetch the verified email from `userinfo_url` with the access token, set a session cookie, and call `GetAccount` to decide where to send them: redirect to `/claim` if they have no id yet, otherwise to `/`. A callback whose `state` you did not issue is refused with a 4xx status, even if its code is valid.
+- **`GET /claim` and `POST /claim`** — ask a new user for an id in a form field named **`id`** and pass it to `CreateAccount` as `requested_id`.
+- **`POST /message`** — take the new message from a form field named **`message`** and call `SetMessage` with the email **from the session**. A caller with no session gets a redirect to `/login` or a 401, never a 200.
 - **`GET /logout`** — drop the session.
 
-A user signing in for the first time has no id yet, and `GetAccount` is how the frontend finds that out: `success = false` means send them to the claim page, `success = true` means hand them the normal `/` page and keep the id for the messages they post. When `CreateAccount` comes back with `success = false`, tell them the id is taken and let them try another one.
+A user signing in for the first time has no id yet, and `GetAccount` is how the frontend finds that out: `success = false` means send them to the claim page, `success = true` means hand them the normal `/` page and keep the id for the messages they post. When `CreateAccount` comes back with `success = false`, respond with a status below 500 and a page that tells them the id is **taken** and lets them try another one; if you redirect back to `/claim` instead, that page must show the message.
 
 The rule that makes the whole design work: **the frontend never sends the service an email that did not come out of the OAuth flow.** If a form field, query parameter, or JSON body contains an email, ignore it.
 
-Getting an OAuth client, once:
+### Configuration
 
-1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and configure the OAuth consent screen as **External**, publishing status **Testing**, with your own Google account added as a test user.
-2. Create an **OAuth client ID** of type **Web application** with the authorized redirect URI `http://localhost:8080/auth/callback`.
-3. Request the `openid` and `email` scopes. You do not need any other scope, and you should not ask for one.
-
-Add the client id and secret to `~/.config/motd.ini`, which now looks like:
+Every OAuth setting comes from `~/.config/motd.ini`, read by your OpenTofu configuration exactly as you read the token last time, and passed into the frontend container as `sensitive` environment variables:
 
         port = 8080
         client_id = 123456789-abcdef.apps.googleusercontent.com
         client_secret = GOCSPX-xxxxxxxxxxxxxxxx
+        auth_url = https://accounts.google.com/o/oauth2/v2/auth
+        token_url = https://oauth2.googleapis.com/token
+        userinfo_url = https://openidconnect.googleapis.com/v1/userinfo
+        redirect_url = http://localhost:8080/auth/callback
 
-Read that file from your OpenTofu configuration, exactly as you read the token last time, and pass the id and secret into the frontend container as `sensitive` environment variables.
+**Do not hard-code any of these endpoints.** The identity provider is configuration, not a constant in your program: that is what lets the same frontend be pointed at a different provider without a code change, and it is how your lab will be graded — the graders point these four URLs at their own provider, which speaks plain OAuth 2.0 over HTTP. Read the verified email from `userinfo_url`, not from an ID token: the graders' provider does not issue one.
+
+Getting a Google OAuth client for your own testing, once:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and configure the OAuth consent screen as **External**, publishing status **Testing**, with your own Google account added as a test user.
+2. Create an **OAuth client ID** of type **Web application** with the authorized redirect URI `http://localhost:8080/auth/callback`.
+3. Request the `openid` and `email` scopes. You do not need any other scope, and you should not ask for one.
 
 **The client secret is a credential. It does not go in git.** If you commit it, deleting it in a later commit does not help — it is in the history and it is leaked. Delete the client in the console and make a new one.
 
@@ -172,6 +178,16 @@ Two user-defined Docker networks:
 - **`motd_data`** — the service and MySQL
 
 The service container joins both. The frontend joins only `motd_svc`, so there is no route from the frontend to MySQL and no DNS name for it either. This is the point of the exercise: the frontend cannot reach the database because the network says so, not because you were careful about which queries you wrote. MySQL publishes no port to the host at all.
+
+Name the three containers so the graders can find them. Use these names for both the `docker_container` resource and its `name` attribute:
+
+| tier | resource and container name | networks |
+|---|---|---|
+| data | `motd-db` | `motd_data` |
+| service | `motd-service` | `motd_svc`, `motd_data` |
+| web | `motd-web` | `motd_svc` |
+
+The graders look for containers whose names contain `db`, `service`, and `web`, so the frontend's name must not contain `service` or `db`. The service reaches MySQL by its container name on `motd_data`.
 
 Only the frontend publishes a port to the host. Add a variable:
 
@@ -191,7 +207,7 @@ Example session:
 $ cd motd-rpc
 $ tofu init
 $ tofu apply -var expose_grpc=true
-$ open http://localhost:8080/          # sign in with Google, claim an id, post a message
+$ open http://localhost:8080/          # sign in, claim an id, post a message
 ```
 
 ## 7. What to Submit
