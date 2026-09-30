@@ -1,12 +1,12 @@
 title: Simple Pub/Sub
-points: 10
+points: 20
 assignment_group: Assignments
 submission_types: online_text_entry
 published: true
 
 **Topic:** Week 6: Messages: Pub/Sub
 
-**Weight:** Take-Home Lab (10 points)
+**Weight:** Take-Home Lab (20 points)
 
 **Assigned Reading:** M. Kleppmann and C. Riccomini, *Designing Data-Intensive Applications*, 2nd ed., Ch. 12 "Stream Processing", section [Transmitting Event Streams](https://learning.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch12.html#sec_stream_transmit) through the end of "Replaying old messages"
 
@@ -18,11 +18,11 @@ published: true
 
 ## 1. Objective
 
-Given a pub/sub server, write a client that reports on the last message ID.
+Given the skeleton of a pub/sub server, finish its two endpoints, then write a client that reports on the last message ID.
 
-The server below is a tiny message broker of the log-based kind: every message published to a topic is appended to a durable table and gets an id from a single increasing sequence. A consumer never asks the broker to *remember* anything about it. It keeps one number of its own, the id of the last message it processed, and asks for whatever came after. That number is the consumer's **offset**, and it is what lets a subscriber crash, restart, and pick up exactly where it left off, or be rewound to zero to replay the whole topic.
+The server is a tiny message broker of the log-based kind: every message published to a topic is appended to a durable table and gets an id from a single increasing sequence. A consumer never asks the broker to *remember* anything about it. It keeps one number of its own, the id of the last message it processed, and asks for whatever came after. That number is the consumer's **offset**, and it is what lets a subscriber crash, restart, and pick up exactly where it left off, or be rewound to zero to replay the whole topic.
 
-In this lab you write the subscriber side of that protocol as a Go package, plus a small program that uses it to follow a topic and announce, whenever asked:
+In this lab you write both sides of that protocol: the two HTTP handlers of the server, and a Go subscriber package plus a small program that uses it to follow a topic and announce, whenever asked:
 
 ```
 This is the last thing I saw on topic 'sports': Message ID #42
@@ -31,8 +31,8 @@ This is the last thing I saw on topic 'sports': Message ID #42
 Three things to watch for as you build it:
 
 - the cursor only moves when a message has actually been handed to the caller, so a failed fetch costs nothing but a retry
-- the broker tells you the newest id on the topic with every reply, which is how you know how far behind you are
-- a topic name is user input and goes into a URL, so it has to be escaped
+- the broker tells you the newest id on the topic with every reply, which is how a subscriber knows how far behind it is
+- a topic name is user input and goes into a URL, so it has to be escaped on the way out and decoded on the way in
 
 > 📖 **Reading:** "Messaging systems" and "Direct messaging from producers to consumers" describe the pull model you are implementing and why polling a database is the naive version of it; "Partitioned logs" and "Consumer offsets" explain why a monotonic message id per topic is all a consumer needs to keep; "Replaying old messages" is what resetting that id to zero gets you.
 
@@ -40,7 +40,7 @@ Three things to watch for as you build it:
 
 ## 2. The Server
 
-Two endpoints, JSON in and out.
+Two endpoints, JSON in and out. This is the contract both your handlers and your client are held to.
 
 ### `POST /publish`
 
@@ -63,7 +63,7 @@ Response, HTTP 201 Created:
 }
 ```
 
-A missing `topic` or `payload` is a 400. Any method other than POST is a 405.
+A body that does not decode, or a missing `topic` or `payload`, is a 400 and nothing is stored. Any method other than POST is a 405.
 
 ### `GET /fetch`
 
@@ -91,22 +91,27 @@ Response, HTTP 200 OK, messages in ascending id order:
 }
 ```
 
-`latest_message_id` is the highest id on the topic right now, whether or not it is in this reply. A missing `topic` or a negative `last_seen_id` is a 400. When nothing is new, `count` is 0 and `messages` is an empty array.
+`last_seen_id` echoes what the caller sent. `latest_message_id` is the highest id on the topic right now, whether or not it is in this reply, and 0 for a topic with no messages. A missing `topic`, or a `last_seen_id` that is negative or not a number, is a 400. Any method other than GET is a 405. When nothing is new, `count` is 0 and `messages` is an empty array, never `null`.
 
-### Running it
+### Finishing it
 
-Ids come from one SQLite `AUTOINCREMENT` column shared by every topic, so ids on a single topic are increasing but not consecutive when other topics are busy. Do not assume that id `n+1` follows id `n`.
-
-Save the server as `pubsub-server/main.go` in your repo, next to (not inside) the `pubsub` directory you will create in Section 3, and run it:
+Create a `pubsub-server` directory in your repo, next to (not inside) the `pubsub` directory you will create in Section 3, save the skeleton below as `pubsub-server/main.go`, and set up its module:
 
 ```bash
 cd pubsub-server
 go mod init pubsubserver
-go get modernc.org/sqlite
-go run . -port 8080 -db pubsub.db
+go get modernc.org/sqlite@v1.35.0
 ```
 
-Publish something from another terminal:
+The skeleton opens the SQLite database, creates the `messages` table, wires the two routes, and shuts down cleanly. The two handlers are yours: replace each `TODO` list with the code it describes, and keep every name in the skeleton, because the hidden tests construct a `PubSubServer` with `NewPubSubServer` and call `handlePublish` and `handleFetch` directly.
+
+Ids come from the table's one `AUTOINCREMENT` column, which every topic shares, so ids on a single topic are increasing but not consecutive when other topics are busy. Do not assume that id `n+1` follows id `n`. The id a new row was given comes back from `sql.Result`'s `LastInsertId`; the highest id on a topic is `COALESCE(MAX(id), 0)` so that a topic with no rows gives 0 instead of `NULL`. Bind every value with `?` placeholders, never by pasting it into the SQL string.
+
+Run it and try it from another terminal:
+
+```bash
+go run . -port 8080 -db pubsub.db
+```
 
 ```bash
 curl -s -X POST localhost:8080/publish -H 'Content-Type: application/json' \
@@ -126,16 +131,15 @@ package main
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
 	"syscall"
 	"time"
+	// add "encoding/json" and "strconv" as you need them for the handlers
 
 	_ "modernc.org/sqlite"
 )
@@ -201,89 +205,27 @@ func NewPubSubServer(dbPath string) (*PubSubServer, error) {
 
 // handlePublish appends a message to a topic and returns the id it was assigned.
 func (s *PubSubServer) handlePublish(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-	var req PublishRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Topic == "" || req.Payload == "" {
-		http.Error(w, "Invalid JSON payload: 'topic' and 'payload' are required", http.StatusBadRequest)
-		return
-	}
-	now := time.Now().UTC()
-	res, err := s.db.ExecContext(r.Context(),
-		`INSERT INTO messages (topic, payload, created_at) VALUES (?, ?, ?)`, req.Topic, req.Payload, now)
-	if err != nil {
-		log.Printf("Error inserting message: %v", err)
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-	msgID, err := res.LastInsertId()
-	if err != nil {
-		log.Printf("Error getting last insert ID: %v", err)
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(PublishResponse{MessageID: msgID, Topic: req.Topic, Status: "published"})
+	// TODO: Reject any method other than POST with 405 Method Not Allowed.
+	// TODO: Decode the JSON body into a PublishRequest; a body that does not
+	//       decode, or an empty topic or payload, is 400 Bad Request.
+	// TODO: INSERT the message with time.Now().UTC() as created_at and take
+	//       the id the database assigned from the result.
+	// TODO: Reply 201 Created with a JSON PublishResponse; status is "published".
+	http.Error(w, "not implemented", http.StatusNotImplemented)
 }
 
 // handleFetch returns up to limit messages on a topic with ids greater than last_seen_id.
 func (s *PubSubServer) handleFetch(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-	topic := r.URL.Query().Get("topic")
-	if topic == "" {
-		http.Error(w, "Missing required query parameter 'topic'", http.StatusBadRequest)
-		return
-	}
-	var lastSeenID int64
-	if str := r.URL.Query().Get("last_seen_id"); str != "" {
-		parsed, err := strconv.ParseInt(str, 10, 64)
-		if err != nil || parsed < 0 {
-			http.Error(w, "Invalid 'last_seen_id' parameter", http.StatusBadRequest)
-			return
-		}
-		lastSeenID = parsed
-	}
-	limit := 50
-	if str := r.URL.Query().Get("limit"); str != "" {
-		if parsed, err := strconv.Atoi(str); err == nil && parsed > 0 && parsed <= 500 {
-			limit = parsed
-		}
-	}
-	rows, err := s.db.QueryContext(r.Context(),
-		`SELECT id, topic, payload, created_at FROM messages WHERE topic = ? AND id > ? ORDER BY id ASC LIMIT ?`,
-		topic, lastSeenID, limit)
-	if err != nil {
-		log.Printf("Database fetch error: %v", err)
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-	defer rows.Close()
-	messages := make([]Message, 0)
-	for rows.Next() {
-		var msg Message
-		if err := rows.Scan(&msg.ID, &msg.Topic, &msg.Payload, &msg.CreatedAt); err != nil {
-			log.Printf("Row scan error: %v", err)
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
-		messages = append(messages, msg)
-	}
-	var latestID int64
-	_ = s.db.QueryRowContext(r.Context(), `SELECT COALESCE(MAX(id), 0) FROM messages WHERE topic = ?`, topic).Scan(&latestID)
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(FetchResponse{
-		Topic:           topic,
-		LastSeenID:      lastSeenID,
-		LatestMessageID: latestID,
-		Count:           len(messages),
-		Messages:        messages,
-	})
+	// TODO: Reject any method other than GET with 405 Method Not Allowed.
+	// TODO: Read topic (required, else 400), last_seen_id (optional, default 0,
+	//       a value that does not parse or is negative is 400), and limit
+	//       (optional, default 50; anything outside 1 to 500 falls back to 50).
+	// TODO: SELECT the messages on the topic with id > last_seen_id in ascending
+	//       id order, at most limit of them.
+	// TODO: Look up the highest id on the topic (0 if there is none).
+	// TODO: Reply 200 OK with a JSON FetchResponse. Messages must be an empty
+	//       array, not null, when there is nothing new.
+	http.Error(w, "not implemented", http.StatusNotImplemented)
 }
 
 func main() {
@@ -468,32 +410,35 @@ func (s *Subscriber) Run(ctx context.Context, interval time.Duration, handle fun
 
 ### The program
 
-Write `pubsub/cmd/subscribe/main.go`, a `package main` that uses your package to follow a topic against the real server:
+Write `pubsub/cmd/subscribe/main.go`, a `package main` that uses your package to follow a topic against your server:
 
 ```
 go run ./cmd/subscribe -server http://localhost:8080 -topic sports -interval 2s
 ```
 
-It prints `Report()` when it starts, prints each message as it arrives, and prints `Report()` again when you stop it with Ctrl-C. Run it in one terminal while you publish with `curl` in another, then stop it, publish a few more messages, and start it again: it starts from id 0 and replays the topic, because the offset lives in the process. Where would you put the offset so a restart picks up where it left off, and what would you have to decide about messages that were fetched but never handled? The program is not autograded, but it is how you check your package against the real server rather than the test's fake one.
+It prints `Report()` when it starts, prints each message as it arrives, and prints `Report()` again when you stop it with Ctrl-C. Run it in one terminal while you publish with `curl` in another, then stop it, publish a few more messages, and start it again: it starts from id 0 and replays the topic, because the offset lives in the process. Where would you put the offset so a restart picks up where it left off, and what would you have to decide about messages that were fetched but never handled? The program is not autograded, but it is how you check your package and your server against each other rather than against the tests' fakes.
 
 ---
 
 ## 4. Verification and Submission
 
-Your Go code must compile cleanly and will be graded against a hidden unit test suite. The tests are not published, but every failure shows the `go test` output and a hint. The tests do not use your `pubsub-server`: they start an in-process `httptest` server that speaks the same contract, so the grader never needs the network or SQLite.
+Your Go code must compile cleanly and will be graded against a hidden unit test suite. The tests are not published, but every failure shows the `go test` output and a hint. The server tests build a `PubSubServer` on a scratch database file and drive your two handlers through an in-process `httptest` server; the subscriber tests use an in-process fake broker that speaks the same contract, so a bug in one side cannot fail the tests for the other.
 
-**How the autograder runs your code.** It checks out your repository at the commit you submit, copies its own `subscriber_test.go` into `pubsub/` (replacing any file with that name), deletes any other `*_test.go` files there, and compiles `pubsub/` as a standalone module. So:
+**How the autograder runs your code.** It checks out your repository at the commit you submit, then:
 
-- `pubsub/` must contain only `package pubsub` source files, and they may import only the standard library. Subdirectories such as `cmd/subscribe` are fine; the grader does not build them.
-- Keep your own tests in a file with a different name or in another directory; the grader does not run them.
-- The grader stops at the first failing test and reports which one failed with a hint. The tests run in the order of the rubric below, from constructing a subscriber to `Run`.
+- copies its own `subscriber_test.go` into `pubsub/` (replacing any file with that name), deletes any other `*_test.go` files there, and compiles `pubsub/` as a standalone module without network access. So `pubsub/` must contain only `package pubsub` source files, and they may import only the standard library. Subdirectories such as `cmd/subscribe` are fine; the grader does not build them.
+- copies its own `server_test.go`, `go.mod`, and `go.sum` into `pubsub-server/` (replacing yours), deletes any other `*_test.go` files there, and compiles it with `modernc.org/sqlite` v1.35.0 under Go 1.22. So `pubsub-server/` must contain only `package main` source files that use nothing newer than Go 1.22 and no module other than the standard library and `modernc.org/sqlite`.
+- keep your own tests in files with other names or in another directory; the grader does not run them.
+- the grader stops at the first failing test and reports which one failed with a hint. The tests run in the order of the rubric below: the server first, then the subscriber from constructing one to `Run`.
 
-To submit: commit `pubsub/subscriber.go`, `pubsub/cmd/subscribe/main.go`, and `pubsub-server/main.go` to your repo, push, and enter the git commit hash of your submission in the text box for this assignment.
+To submit: commit `pubsub-server/main.go`, `pubsub/subscriber.go`, and `pubsub/cmd/subscribe/main.go` to your repo, push, and enter the git commit hash of your submission in the text box for this assignment. Do not commit `pubsub.db`.
 
-### Grading Rubric (10 Points Total)
+### Grading Rubric (20 Points Total)
 
-- **Publishing (2 Points):** `Publish` POSTs the topic and payload as JSON to `/publish`, returns the server's `message_id`, and returns an error for any status other than 201.
-- **Polling with a Cursor (3 Points):** `Poll` sends `topic`, `last_seen_id`, and `limit`, returns each batch in order, advances `LastSeenID` to the last id returned, leaves it alone on an empty batch, and escapes the topic so `world news` and `q&a` work.
-- **Limits, Lag, and Catching Up (2 Points):** with 120 messages and a limit of 50, three polls return ids 1 to 50, 51 to 100, and 101 to 120 with `Lag` of 70, 20, and 0; `CatchUp` fetches all 120 in at most four requests.
+- **Publish Endpoint (3 Points):** `POST /publish` stores the message, answers 201 with the id from the shared sequence, the topic, and `published`; a body that does not decode or an empty topic or payload is a 400 and stores nothing; any other method is a 405.
+- **Fetch Endpoint (5 Points):** `GET /fetch` returns the messages after `last_seen_id` in id order, honors `limit` with the default and the 1 to 500 fallback, reports `latest_message_id` for the whole topic, keeps topics apart, encodes an empty batch as `[]`, and answers 400 for a missing topic or a bad `last_seen_id` and 405 for any method but GET.
+- **Publishing Client (2 Points):** `Publish` POSTs the topic and payload as JSON to `/publish`, returns the server's `message_id`, and returns an error for any status other than 201.
+- **Polling with a Cursor (4 Points):** `Poll` sends `topic`, `last_seen_id`, and `limit`, returns each batch in order, advances `LastSeenID` to the last id returned, leaves it alone on an empty batch, and escapes the topic so `world news` and `q&a` work.
+- **Limits, Lag, and Catching Up (3 Points):** with 120 messages and a limit of 50, three polls return ids 1 to 50, 51 to 100, and 101 to 120 with `Lag` of 70, 20, and 0; `CatchUp` fetches all 120 in at most four requests.
 - **Reporting and Errors (1 Point):** `Report` produces the exact sentence; an HTTP 500, a body that is not JSON, or a cancelled context makes `Poll` return an error without moving the cursor.
 - **Running (2 Points):** `Run` delivers every message exactly once in id order, picks up messages published while it is running, and returns once its context is cancelled.

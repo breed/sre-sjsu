@@ -1,12 +1,18 @@
-Simple Pub/Sub Rubric (10 pts)
-* Publishing (2 pts): Publish POSTs the topic and payload as JSON to /publish, returns the server's message_id, and returns an error for any status other than 201.
-  - Full Marks (2 pts)
-  - No Marks (0 pts)
-* Polling with a Cursor (3 pts): Poll sends topic, last_seen_id, and limit, returns each batch in order, advances LastSeenID to the last id returned, leaves it alone on an empty batch, and escapes the topic so 'world news' and 'q&a' work.
+Simple Pub/Sub Rubric (20 pts)
+* Publish Endpoint (3 pts): POST /publish stores the message, answers 201 with the id from the shared sequence, the topic, and "published"; a body that does not decode or an empty topic or payload is a 400 and stores nothing; any other method is a 405.
   - Full Marks (3 pts)
   - No Marks (0 pts)
-* Limits, Lag, and Catching Up (2 pts): with 120 messages and a limit of 50, three polls return ids 1 to 50, 51 to 100, and 101 to 120 with Lag of 70, 20, and 0; CatchUp fetches all 120 in at most four requests.
+* Fetch Endpoint (5 pts): GET /fetch returns the messages after last_seen_id in id order, honors limit with the default and the 1 to 500 fallback, reports latest_message_id for the whole topic, keeps topics apart, encodes an empty batch as [], and answers 400 for a missing topic or a bad last_seen_id and 405 for any method but GET.
+  - Full Marks (5 pts)
+  - No Marks (0 pts)
+* Publishing Client (2 pts): Publish POSTs the topic and payload as JSON to /publish, returns the server's message_id, and returns an error for any status other than 201.
   - Full Marks (2 pts)
+  - No Marks (0 pts)
+* Polling with a Cursor (4 pts): Poll sends topic, last_seen_id, and limit, returns each batch in order, advances LastSeenID to the last id returned, leaves it alone on an empty batch, and escapes the topic so 'world news' and 'q&a' work.
+  - Full Marks (4 pts)
+  - No Marks (0 pts)
+* Limits, Lag, and Catching Up (3 pts): with 120 messages and a limit of 50, three polls return ids 1 to 50, 51 to 100, and 101 to 120 with Lag of 70, 20, and 0; CatchUp fetches all 120 in at most four requests.
+  - Full Marks (3 pts)
   - No Marks (0 pts)
 * Reporting and Errors (1 pt): Report produces the exact sentence; an HTTP 500, a body that is not JSON, or a cancelled context makes Poll return an error without moving the cursor.
   - Full Marks (1 pt)
