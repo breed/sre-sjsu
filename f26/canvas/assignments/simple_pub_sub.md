@@ -274,6 +274,8 @@ func main() {
 
 Create a `pubsub` directory in your repo, run `go mod init pubsub` in it, and save the skeleton below as `pubsub/subscriber.go`. Implement every function marked `TODO`; keep the exported names, signatures, and struct fields exactly as given, because the hidden tests call them.
 
+This skeleton compiles, but it is not bug-free: some of what is handed to you does not match the contract in Section 2. Finding and fixing those bugs is part of the assignment, and the hidden tests will not pass until you do.
+
 What each piece has to do:
 
 | function | behavior |
@@ -316,7 +318,7 @@ type PublishRequest struct {
 
 // PublishResponse is the body the server returns for POST /publish.
 type PublishResponse struct {
-	MessageID int64  `json:"messageId"`
+	MessageID int64  `json:"message_id`
 	Topic     string `json:"topic"`
 	Status    string `json:"status"`
 }
