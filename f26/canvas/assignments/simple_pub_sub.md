@@ -302,21 +302,21 @@ import (
 
 // Message is one element of the messages array in a fetch response.
 type Message struct {
-	ID        int64     `json:"message_id"`
+	ID        int64     `json:"id"`
 	Topic     string    `json:"topic"`
 	Payload   string    `json:"payload"`
-	CreatedAt time.Time `json:"created"`
+	CreatedAt time.Time `json:"createdAt"`
 }
 
 // PublishRequest is the body of POST /publish.
 type PublishRequest struct {
 	Topic   string `json:"topic"`
-	Payload string `json:"message"`
+	Payload string `json:"payload"`
 }
 
 // PublishResponse is the body the server returns for POST /publish.
 type PublishResponse struct {
-	MessageID int64  `json:"message_id"`
+	MessageID int64  `json:"messageId"`
 	Topic     string `json:"topic"`
 	Status    string `json:"status"`
 }
@@ -324,8 +324,8 @@ type PublishResponse struct {
 // FetchResponse is the body the server returns for GET /fetch.
 type FetchResponse struct {
 	Topic           string    `json:"topic"`
-	LastSeenID      int64     `json:"last_seen_id"`
-	LatestMessageID int64     `json:"latest_id"`
+	LastSeenID      int64     `json:"lastSeenId"`
+	LatestMessageID int64     `json:"latestMessageId"`
 	Count           int       `json:"count"`
 	Messages        []Message `json:"messages"`
 }
