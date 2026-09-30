@@ -150,17 +150,38 @@ The rule that makes the whole design work: **the frontend never sends the servic
 
 ### Configuration
 
-Every OAuth setting comes from `~/.config/motd.ini`, read by your OpenTofu configuration exactly as you read the token last time, and passed into the frontend container as `sensitive` environment variables:
+Every OAuth setting is an OpenTofu variable, passed into the frontend container as an environment variable. Keep the `port` variable from last time and add these six, with exactly these names:
 
-        port = 8080
-        client_id = 123456789-abcdef.apps.googleusercontent.com
-        client_secret = GOCSPX-xxxxxxxxxxxxxxxx
-        auth_url = https://accounts.google.com/o/oauth2/v2/auth
-        token_url = https://oauth2.googleapis.com/token
-        userinfo_url = https://openidconnect.googleapis.com/v1/userinfo
-        redirect_url = http://localhost:8080/auth/callback
+```hcl
+variable "client_id" {
+  type = string
+}
 
-**Do not hard-code any of these endpoints.** The identity provider is configuration, not a constant in your program: that is what lets the same frontend be pointed at a different provider without a code change, and it is how your lab will be graded — the graders point these four URLs at their own provider, which speaks plain OAuth 2.0 over HTTP. Read the verified email from `userinfo_url`, not from an ID token: the graders' provider does not issue one.
+variable "client_secret" {
+  type      = string
+  sensitive = true
+}
+
+variable "auth_url" {
+  default = "https://accounts.google.com/o/oauth2/v2/auth"
+}
+
+variable "token_url" {
+  default = "https://oauth2.googleapis.com/token"
+}
+
+variable "userinfo_url" {
+  default = "https://openidconnect.googleapis.com/v1/userinfo"
+}
+
+variable "redirect_url" {
+  default = "http://localhost:8080/auth/callback"
+}
+```
+
+Put your own client id and secret in a `secrets.auto.tfvars` file next to the configuration — OpenTofu loads `*.auto.tfvars` on its own — and keep that file out of git.
+
+**Do not hard-code any of these endpoints.** The identity provider is configuration, not a constant in your program: that is what lets the same frontend be pointed at a different provider without a code change, and it is how your lab will be graded — the graders set all six variables to point at their own provider, which speaks plain OAuth 2.0 over HTTP. Read the verified email from `userinfo_url`, not from an ID token: the graders' provider does not issue one.
 
 Getting a Google OAuth client for your own testing, once:
 
@@ -214,4 +235,4 @@ $ open http://localhost:8080/          # sign in, claim an id, post a message
 
 Push the `motd-rpc` directory to your GitHub assignment repo. Submit as your Canvas text entry only the GitHub commit hash you want graded.
 
-Do not commit `~/.config/motd.ini`, your client secret, or the `.terraform` directory.
+Do not commit secrets or state: `secrets.auto.tfvars` or anything else holding your client secret, the `.terraform` directory, or the `terraform.tfstate` files, which record the database password.
