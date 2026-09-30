@@ -1,0 +1,16 @@
+Simple Pub/Sub Rubric (10 pts)
+* Publishing (2 pts): Publish POSTs the topic and payload as JSON to /publish, returns the server's message_id, and returns an error for any status other than 201.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
+* Polling with a Cursor (3 pts): Poll sends topic, last_seen_id, and limit, returns each batch in order, advances LastSeenID to the last id returned, leaves it alone on an empty batch, and escapes the topic so 'world news' and 'q&a' work.
+  - Full Marks (3 pts)
+  - No Marks (0 pts)
+* Limits, Lag, and Catching Up (2 pts): with 120 messages and a limit of 50, three polls return ids 1 to 50, 51 to 100, and 101 to 120 with Lag of 70, 20, and 0; CatchUp fetches all 120 in at most four requests.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
+* Reporting and Errors (1 pt): Report produces the exact sentence; an HTTP 500, a body that is not JSON, or a cancelled context makes Poll return an error without moving the cursor.
+  - Full Marks (1 pt)
+  - No Marks (0 pts)
+* Running (2 pts): Run delivers every message exactly once in id order, picks up messages published while it is running, and returns once its context is cancelled.
+  - Full Marks (2 pts)
+  - No Marks (0 pts)
