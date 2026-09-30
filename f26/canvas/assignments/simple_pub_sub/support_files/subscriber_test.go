@@ -12,14 +12,42 @@ import (
 	"time"
 )
 
+// The broker speaks the server's wire format with its own types so that the
+// package under test is held to the contract, not to its own struct tags.
+type wireMessage struct {
+	ID        int64     `json:"id"`
+	Topic     string    `json:"topic"`
+	Payload   string    `json:"payload"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type wirePublishRequest struct {
+	Topic   string `json:"topic"`
+	Payload string `json:"payload"`
+}
+
+type wirePublishResponse struct {
+	MessageID int64  `json:"message_id"`
+	Topic     string `json:"topic"`
+	Status    string `json:"status"`
+}
+
+type wireFetchResponse struct {
+	Topic           string        `json:"topic"`
+	LastSeenID      int64         `json:"last_seen_id"`
+	LatestMessageID int64         `json:"latest_message_id"`
+	Count           int           `json:"count"`
+	Messages        []wireMessage `json:"messages"`
+}
+
 // broker is an in-memory stand-in for the pub/sub server with the same HTTP
 // contract: POST /publish and GET /fetch. It records every request it sees.
 type broker struct {
 	mu       sync.Mutex
 	nextID   int64
-	topics   map[string][]Message
+	topics   map[string][]wireMessage
 	requests []*http.Request
-	bodies   []PublishRequest
+	bodies   []wirePublishRequest
 	// failStatus, when non-zero, makes every request fail with that status.
 	failStatus int
 	// garbage, when set, makes /fetch answer 200 with a body that is not JSON.
@@ -29,7 +57,7 @@ type broker struct {
 
 func newBroker(t *testing.T) *broker {
 	t.Helper()
-	b := &broker{nextID: 1, topics: map[string][]Message{}}
+	b := &broker{nextID: 1, topics: map[string][]wireMessage{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/publish", b.handlePublish)
 	mux.HandleFunc("/fetch", b.handleFetch)
@@ -44,7 +72,7 @@ func (b *broker) URL() string { return b.srv.URL }
 func (b *broker) add(topic, payload string) int64 {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	m := Message{ID: b.nextID, Topic: topic, Payload: payload, CreatedAt: time.Now().UTC()}
+	m := wireMessage{ID: b.nextID, Topic: topic, Payload: payload, CreatedAt: time.Now().UTC()}
 	b.nextID++
 	b.topics[topic] = append(b.topics[topic], m)
 	return m.ID
@@ -63,7 +91,7 @@ func (b *broker) handlePublish(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "simulated failure", fail)
 		return
 	}
-	var req PublishRequest
+	var req wirePublishRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Topic == "" || req.Payload == "" {
 		http.Error(w, "Invalid JSON payload: 'topic' and 'payload' are required", http.StatusBadRequest)
 		return
@@ -74,7 +102,7 @@ func (b *broker) handlePublish(w http.ResponseWriter, r *http.Request) {
 	id := b.add(req.Topic, req.Payload)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(PublishResponse{MessageID: id, Topic: req.Topic, Status: "published"})
+	json.NewEncoder(w).Encode(wirePublishResponse{MessageID: id, Topic: req.Topic, Status: "published"})
 }
 
 func (b *broker) handleFetch(w http.ResponseWriter, r *http.Request) {
@@ -118,7 +146,7 @@ func (b *broker) handleFetch(w http.ResponseWriter, r *http.Request) {
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	out := make([]Message, 0)
+	out := make([]wireMessage, 0)
 	var latest int64
 	for _, m := range b.topics[topic] {
 		if m.ID > latest {
@@ -129,7 +157,7 @@ func (b *broker) handleFetch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(FetchResponse{
+	json.NewEncoder(w).Encode(wireFetchResponse{
 		Topic: topic, LastSeenID: lastSeen, LatestMessageID: latest, Count: len(out), Messages: out,
 	})
 }
@@ -209,7 +237,7 @@ func TestPublish(t *testing.T) {
 		t.Errorf("expected the server's message ids 1 and 2, got %d and %d", id1, id2)
 	}
 	b.mu.Lock()
-	bodies := append([]PublishRequest(nil), b.bodies...)
+	bodies := append([]wirePublishRequest(nil), b.bodies...)
 	reqs := append([]*http.Request(nil), b.requests...)
 	b.mu.Unlock()
 	if len(bodies) != 2 {
