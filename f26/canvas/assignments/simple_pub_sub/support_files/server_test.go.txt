@@ -13,6 +13,34 @@ import (
 	"time"
 )
 
+// The tests speak the wire format with their own types so that the server
+// is held to the contract, not to its own struct tags.
+type wireMessage struct {
+	ID        int64     `json:"id"`
+	Topic     string    `json:"topic"`
+	Payload   string    `json:"payload"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type wirePublishRequest struct {
+	Topic   string `json:"topic"`
+	Payload string `json:"payload"`
+}
+
+type wirePublishResponse struct {
+	MessageID int64  `json:"message_id"`
+	Topic     string `json:"topic"`
+	Status    string `json:"status"`
+}
+
+type wireFetchResponse struct {
+	Topic           string        `json:"topic"`
+	LastSeenID      int64         `json:"last_seen_id"`
+	LatestMessageID int64         `json:"latest_message_id"`
+	Count           int           `json:"count"`
+	Messages        []wireMessage `json:"messages"`
+}
+
 // newTestServer builds a PubSubServer on a fresh database file and serves
 // its two handlers from an httptest server.
 func newTestServer(t *testing.T) *httptest.Server {
@@ -30,16 +58,16 @@ func newTestServer(t *testing.T) *httptest.Server {
 	return ts
 }
 
-func publish(t *testing.T, ts *httptest.Server, topic, payload string) (int, PublishResponse, string) {
+func publish(t *testing.T, ts *httptest.Server, topic, payload string) (int, wirePublishResponse, string) {
 	t.Helper()
-	body, _ := json.Marshal(PublishRequest{Topic: topic, Payload: payload})
+	body, _ := json.Marshal(wirePublishRequest{Topic: topic, Payload: payload})
 	resp, err := http.Post(ts.URL+"/publish", "application/json", bytes.NewReader(body))
 	if err != nil {
 		t.Fatalf("POST /publish failed: %v", err)
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(resp.Body)
-	var pr PublishResponse
+	var pr wirePublishResponse
 	if resp.StatusCode == http.StatusCreated {
 		if err := json.Unmarshal(raw, &pr); err != nil {
 			t.Fatalf("POST /publish answered 201 with a body that is not a PublishResponse: %v\n%s", err, raw)
@@ -48,7 +76,7 @@ func publish(t *testing.T, ts *httptest.Server, topic, payload string) (int, Pub
 	return resp.StatusCode, pr, string(raw)
 }
 
-func fetch(t *testing.T, ts *httptest.Server, query string) (int, FetchResponse, string) {
+func fetch(t *testing.T, ts *httptest.Server, query string) (int, wireFetchResponse, string) {
 	t.Helper()
 	resp, err := http.Get(ts.URL + "/fetch?" + query)
 	if err != nil {
@@ -56,7 +84,7 @@ func fetch(t *testing.T, ts *httptest.Server, query string) (int, FetchResponse,
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(resp.Body)
-	var fr FetchResponse
+	var fr wireFetchResponse
 	if resp.StatusCode == http.StatusOK {
 		if err := json.Unmarshal(raw, &fr); err != nil {
 			t.Fatalf("GET /fetch answered 200 with a body that is not a FetchResponse: %v\n%s", err, raw)

@@ -101,6 +101,8 @@ go get modernc.org/sqlite@v1.35.0
 
 The skeleton opens the SQLite database, creates the `messages` table, wires the two routes, and shuts down cleanly. The two handlers are yours: replace each `TODO` list with the code it describes, and keep every name in the skeleton, because the hidden tests construct a `PubSubServer` with `NewPubSubServer` and call `handlePublish` and `handleFetch` directly.
 
+The skeleton compiles, but it is not bug-free: some of what is handed to you does not match the contract above. Finding and fixing those bugs is part of the assignment, and the hidden tests will not pass until you do.
+
 Ids come from the table's one `AUTOINCREMENT` column, which every topic shares, so ids on a single topic are increasing but not consecutive when other topics are busy. Do not assume that id `n+1` follows id `n`. The id a new row was given comes back from `sql.Result`'s `LastInsertId`; the highest id on a topic is `COALESCE(MAX(id), 0)` so that a topic with no rows gives 0 instead of `NULL`. Bind every value with `?` placeholders, never by pasting it into the SQL string.
 
 Run it and try it from another terminal:
@@ -156,7 +158,7 @@ type PublishRequest struct {
 
 // PublishResponse confirms that a message was stored and reports its id.
 type PublishResponse struct {
-	MessageID int64  `json:"message_id"`
+	MessageID int64  `json:"message_id`
 	Topic     string `json:"topic"`
 	Status    string `json:"status"`
 }
@@ -270,7 +272,7 @@ func main() {
 
 Create a `pubsub` directory in your repo, run `go mod init pubsub` in it, and save the skeleton below as `pubsub/subscriber.go`. Implement every function marked `TODO`; keep the exported names, signatures, and struct fields exactly as given, because the hidden tests call them.
 
-This skeleton compiles, but it is not bug-free: some of what is handed to you does not match the contract in Section 2. Finding and fixing those bugs is part of the assignment, and the hidden tests will not pass until you do.
+Like the server skeleton, this one compiles but is not bug-free: some of what is handed to you does not match the contract in Section 2, and finding and fixing those bugs is part of the assignment.
 
 What each piece has to do:
 
@@ -314,7 +316,7 @@ type PublishRequest struct {
 
 // PublishResponse is the body the server returns for POST /publish.
 type PublishResponse struct {
-	MessageID int64  `json:"message_id`
+	MessageID int64  `json:"messageId"`
 	Topic     string `json:"topic"`
 	Status    string `json:"status"`
 }
