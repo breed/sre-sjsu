@@ -179,7 +179,7 @@ variable "redirect_url" {
 }
 ```
 
-Put your own client id and secret in a `secrets.auto.tfvars` file next to the configuration — OpenTofu loads `*.auto.tfvars` on its own — and keep that file out of git.
+If you'd like, put your own client id and secret in a `secrets.auto.tfvars` file next to the configuration — OpenTofu loads `*.auto.tfvars` on its own — and keep that file out of git.
 
 **Do not hard-code any of these endpoints.** The identity provider is configuration, not a constant in your program: that is what lets the same frontend be pointed at a different provider without a code change, and it is how your lab will be graded — the graders set all six variables to point at their own provider, which speaks plain OAuth 2.0 over HTTP. Read the verified email from `userinfo_url`, not from an ID token: the graders' provider does not issue one.
 
