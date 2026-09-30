@@ -15,7 +15,7 @@ published: true
 - [Using OAuth 2.0 for Web Server Applications](https://developers.google.com/identity/protocols/oauth2/web-server)
 - Review: [Tasting OpenTofu, Chapter 3: A Database of Sayings](https://gorgo.dev/opentofu/tasting/ch03.html)
 
-**Due:** Wednesday, September 30, 2026 at 1:00 PM
+**Due:** Tuesday, October 6, 2026 at 1:00 PM
 
 **Questions and issues:** post to [Discussion: My MoTD with gRPC](https://sjsu.instructure.com/courses/1632479/discussion_topics/5938120)
 
