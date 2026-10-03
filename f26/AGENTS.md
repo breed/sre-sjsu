@@ -8,6 +8,7 @@ canvas course content for SRE
     - upload study guides: `canvas-sak upload-course-content --pages --no-dryrun COURSE_NAME` (run from the `canvas` directory; it reads `./pages`)
     - upload modules: `canvas-sak upload-course-content --modules --no-dryrun COURSE_NAME` (run from the `canvas` directory; it reads `./modules`)
     - upload a quiz: `canvas-sak upload-qti-quiz COURSE_NAME quizzes/NAME.zip` (needs the fix from canvas_sak PR #7 to find future-term courses)
+        - the uploaded quiz lands in the `Imported Assignments` group; move it to `Chapter Quizzes` with the canvas API recipe in `derived-grades/AGENTS.md`
     - set due dates: `canvas-sak set-due-dates --inactive --no-dryrun COURSE_NAME dates.txt`
     - set visible navigation items: `canvas-sak settings-navigation update COURSE_NAME --inactive --no-dryrun < NAVIGATION_ITEMS.lst`
 - use `text2qti` from pypi to generate canvas QTI quizzes to upload: `text2qti quizzes/NAME.md` produces the .zip
@@ -19,6 +20,7 @@ canvas course content for SRE
 * `canvas` the directory with the generated markdown files for canvas
 * `canvas/assignments` has each programming assignment's canvas description, rubric, codeval file, hidden tests, and reference solution
 - `COURSE_INFO.md` : course info for concourse syllabus.
+* `derived-grades` has the policies and commands for canvas grades computed from other grades (iClicker and the quiz cap on assignments); see its AGENTS.md before touching those columns
 
 # current week
 
@@ -119,6 +121,13 @@ there will be a canvas discussion for each of the weeks, except the first two, w
 - allow threaded replies but only graders can like
 - in the description mention the topic of the discussion, the reply should be phrased as a study question, and the reply should be insightful and unique --- the concept is not covered in the study guide or a previous reply
 - make the due date and util date be at 1:00 on the day that the topic is first covered. make the available date a week before
+
+# derived grades
+
+the iClicker grade and the quiz-capped `Combined NAME` assignment grades are derived from other
+canvas columns with `canvas-sak derive-assignment-score`. the same policies as CMPE 30 apply;
+`derived-grades/AGENTS.md` has the formulas, the variable names for this course's assignments,
+and the canvas API recipe for the structure changes canvas-sak cannot make.
 
 # codeval autograding
 
