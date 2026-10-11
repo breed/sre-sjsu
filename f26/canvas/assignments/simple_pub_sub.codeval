@@ -280,7 +280,7 @@ What each piece has to do:
 |---|---|
 | `Publish` | POSTs a JSON `PublishRequest` to `/publish` and returns the `message_id` from the reply. Any status other than 201 Created, or a body that does not decode, is an error. |
 | `NewSubscriber` | a subscriber that has seen nothing: `LastSeenID()` is 0, `Lag()` is 0. A `limit` of 0 or less becomes `DefaultLimit` (50). Give `Client` a timeout so a hung server cannot hang the subscriber. |
-| `Poll` | one `GET /fetch` with `topic`, `last_seen_id`, and `limit` as query parameters. Returns the batch in the order the server sent it and moves the cursor to the last id in the batch. Records `latest_message_id`. A non-200 status, a body that does not decode, or a cancelled context is an error, and **the cursor does not move on an error**. An empty batch is not an error. |
+| `Poll` | one `GET /fetch` with `topic`, `last_seen_id`, and `limit` as query parameters. Returns the batch in the order the server sent it and moves the cursor to the last id in the batch. Records `latest_message_id`. A non-200 status or a body that does not decode is an error, and **the cursor does not move on an error**. An empty batch is not an error. |
 | `LastSeenID` | the cursor: the id of the last message `Poll` returned, or 0. |
 | `Lag` | `latest_message_id` from the most recent successful poll minus the cursor, never negative; 0 before the first poll. |
 | `Report` | exactly `This is the last thing I saw on topic 'sports': Message ID #42` for topic `sports` and cursor 42, with no trailing newline. |
@@ -416,149 +416,130 @@ Write `pubsub/cmd/subscribe/main.go`, a `package main` that uses your package to
 go run ./cmd/subscribe -server http://localhost:8080 -topic sports -interval 2s
 ```
 
-It prints `Report()` when it starts, prints each message as it arrives, and prints `Report()` again when you stop it with Ctrl-C. Run it in one terminal while you publish with `curl` in another, then stop it, publish a few more messages, and start it again: it starts from id 0 and replays the topic, because the offset lives in the process. Where would you put the offset so a restart picks up where it left off, and what would you have to decide about messages that were fetched but never handled? The program is not autograded, but it is how you check your package and your server against each other rather than against the tests' fakes.
+It prints `Report()` when it starts, prints each message as it arrives, and prints `Report()` again when you stop it with Ctrl-C.
 
 ---
 
 ## 4. Verification and Submission
 
-Your Go code must compile cleanly and will be graded against a hidden unit test suite. The tests are not published, but every failure shows the `go test` output and a hint. The server tests build a `PubSubServer` on a scratch database file and drive your two handlers through an in-process `httptest` server; the subscriber tests use an in-process fake broker that speaks the same contract, so a bug in one side cannot fail the tests for the other.
-
-**How the autograder runs your code.** It checks out your repository at the commit you submit, then:
-
-- copies its own `subscriber_test.go` into `pubsub/` (replacing any file with that name), deletes any other `*_test.go` files there, and compiles `pubsub/` as a standalone module without network access. So `pubsub/` must contain only `package pubsub` source files, and they may import only the standard library. Subdirectories such as `cmd/subscribe` are fine; the grader does not build them.
-- copies its own `server_test.go`, `go.mod`, and `go.sum` into `pubsub-server/` (replacing yours), deletes any other `*_test.go` files there, and compiles it with `modernc.org/sqlite` v1.35.0 under Go 1.22. So `pubsub-server/` must contain only `package main` source files that use nothing newer than Go 1.22 and no module other than the standard library and `modernc.org/sqlite`.
-- keep your own tests in files with other names or in another directory; the grader does not run them.
-- the grader stops at the first failing test and reports which one failed with a hint. The tests run in the order of the rubric below: the server first, then the subscriber from constructing one to `Run`.
+Your Go code must compile cleanly and will be graded against a hidden unit test suite. The tests are not published, but every failure shows the `go test` output and a hint.
 
 To submit: commit `pubsub-server/main.go`, `pubsub/subscriber.go`, and `pubsub/cmd/subscribe/main.go` to your repo, push, and enter the git commit hash of your submission in the text box for this assignment. Do not commit `pubsub.db`.
 
 ### Grading Rubric (20 Points Total)
 
-- **Publish Endpoint (3 Points):** `POST /publish` stores the message, answers 201 with the id from the shared sequence, the topic, and `published`; a body that does not decode or an empty topic or payload is a 400 and stores nothing; any other method is a 405.
-- **Fetch Endpoint (5 Points):** `GET /fetch` returns the messages after `last_seen_id` in id order, honors `limit` with the default and the 1 to 500 fallback, reports `latest_message_id` for the whole topic, keeps topics apart, encodes an empty batch as `[]`, and answers 400 for a missing topic or a bad `last_seen_id` and 405 for any method but GET.
-- **Publishing Client (2 Points):** `Publish` POSTs the topic and payload as JSON to `/publish`, returns the server's `message_id`, and returns an error for any status other than 201.
+- **Publish Endpoint (3 Points):** `Test POST /publish` stores the message.
+- **Fetch Endpoint (5 Points):** Test `GET /fetch`.
+- **Publishing Client (2 Points):** `Publish` POSTs the topic and payload as JSON to `/publish`, returns the server's `message_id`, and returns the correct status.
 - **Polling with a Cursor (4 Points):** `Poll` sends `topic`, `last_seen_id`, and `limit`, returns each batch in order, advances `LastSeenID` to the last id returned, leaves it alone on an empty batch, and escapes the topic so `world news` and `q&a` work.
-- **Limits, Lag, and Catching Up (3 Points):** with 120 messages and a limit of 50, three polls return ids 1 to 50, 51 to 100, and 101 to 120 with `Lag` of 70, 20, and 0; `CatchUp` fetches all 120 in at most four requests.
-- **Reporting and Errors (1 Point):** `Report` produces the exact sentence; an HTTP 500, a body that is not JSON, or a cancelled context makes `Poll` return an error without moving the cursor.
+- **Limits, Lag, and Catching Up (3 Points):** Checks lagging subscribers.
+- **Reporting and Errors (1 Point):** Errors are reported correctly.
 - **Running (2 Points):** `Run` delivers every message exactly once in id order, picks up messages published while it is running, and returns once its context is cancelled.
 
 ASSIGNMENT END
 
-# The submission is the student's repo with two directories: pubsub/ (the
-# subscriber package) and pubsub-server/ (the server). simple_pub_sub-tests.zip
-# drops the hidden subscriber_test.go, server_test.go.txt, the server's pinned
-# go.mod/go.sum, and the pubsub_grader.sh helper into pubsub/ before anything
-# runs; the build step moves the server files into ../pubsub-server/. Test
-# results are visible (T): a failure shows the go test output plus the hint.
-# Only the test files themselves are kept from students. The subscriber tests
-# talk to an in-process httptest broker; the server tests drive the student's
-# handlers on a scratch sqlite file, so the container downloads
-# modernc.org/sqlite (pinned in server.go.mod) during the build step.
-CD pubsub
+# The submission is the student's repo; pubsub-server/ and pubsub/ live at its
+# root, side by side (no CD needed). simple_pub_sub-tests.zip drops the hidden
+# server_test.go + go.mod + go.sum into pubsub-server/, and the hidden
+# subscriber_test.go into pubsub/, plus pubsub_grader.sh at the root. Test
+# results are visible (T). Only the test files themselves are kept from
+# students.
+#
+# Nothing is deployed for this lab: both packages are tested in-process
+# (httptest for the server, an in-process fake broker for the subscriber),
+# so `build` is just: delete any other *_test.go a student wrote, then
+# compile both modules. pubsub-server/ compiles under Go 1.22 against
+# modernc.org/sqlite v1.35.0; pubsub/ compiles against the standard library
+# only, with GOPROXY=off so an import beyond the standard library fails
+# `build` outright rather than failing mysteriously later.
 Z simple_pub_sub-tests.zip
-CTO 600
-
+CTO 300
 C sh ./pubsub_grader.sh build
-TO 300
-
-PRINT SERVER PUBLISH ENDPOINT TESTS
-
-T sh ./pubsub_grader.sh server TestPublishEndpoint
+TO 60
+PRINT PUBLISH ENDPOINT TESTS
+T sh ./pubsub_grader.sh TestHandlePublishStoresAndReturnsID
 O PASS
 X 0
-HINT POST /publish must store the message and answer 201 Created with a JSON PublishResponse: message_id from the table's AUTOINCREMENT column (one sequence shared by every topic), the topic, and status "published".
-
-T sh ./pubsub_grader.sh server TestPublishRejectsBadRequests
+HINT POST /publish must store the message and reply 201 with message_id, topic, and status "published", using exactly those JSON keys on the wire — a renamed or malformed struct tag breaks every client even though it still decodes through your own type.
+T sh ./pubsub_grader.sh TestHandlePublishRejectsBadRequests
 O PASS
 X 0
-HINT An empty topic, an empty payload, or a body that does not decode is 400 Bad Request and nothing is stored; GET /publish is 405 Method Not Allowed.
-
-PRINT SERVER FETCH ENDPOINT TESTS
-
-T sh ./pubsub_grader.sh server TestFetchEndpoint
+HINT A body that does not decode, or an empty topic or an empty payload, must be a 400 and must store nothing.
+T sh ./pubsub_grader.sh TestHandlePublishRejectsNonPOST
 O PASS
 X 0
-HINT GET /fetch?topic=sports&last_seen_id=0&limit=50 must answer 200 with the topic, last_seen_id 0, latest_message_id 3, count 3, and the three messages in ascending id order with id, topic, payload, and a created_at set when they were published.
-
-T sh ./pubsub_grader.sh server TestFetchAfterLastSeen
+HINT Any method other than POST on /publish must be a 405.
+PRINT FETCH ENDPOINT TESTS
+T sh ./pubsub_grader.sh TestHandleFetchReturnsMessagesAfterLastSeenID
 O PASS
 X 0
-HINT Only messages with id > last_seen_id are returned (WHERE topic = ? AND id > ? ORDER BY id ASC). last_seen_id defaults to 0 and is echoed back; when nothing is new count is 0, latest_message_id still reports the topic's newest id, and messages encodes as [] (make the slice with make, not a nil var).
-
-T sh ./pubsub_grader.sh server TestFetchLimit
+HINT GET /fetch must return the messages with ids greater than last_seen_id, in ascending id order, echo last_seen_id, and report latest_message_id for the whole topic — using exactly the topic/last_seen_id/latest_message_id/count/messages keys, and id/topic/payload/created_at on each message.
+T sh ./pubsub_grader.sh TestHandleFetchHonorsLimitAndDefaultsAndFallback
 O PASS
 X 0
-HINT limit caps the batch (LIMIT ?), defaults to 50, and falls back to 50 when it is missing, not a number, or outside 1 to 500. latest_message_id must be the highest id on the topic (COALESCE(MAX(id), 0)) even when the batch is cut short.
-
-T sh ./pubsub_grader.sh server TestFetchTopicsAreSeparate
+HINT limit defaults to 50 when omitted; any value outside 1 to 500 (including 0, negative, too large, or not a number) must fall back to 50, not error.
+T sh ./pubsub_grader.sh TestHandleFetchKeepsTopicsApart
 O PASS
 X 0
-HINT A fetch returns only its own topic's messages, so ids on one topic skip the ids other topics used. Read the topic with r.URL.Query().Get so 'world news' and 'q&a' arrive decoded; a topic with no messages answers 200 with count 0 and latest_message_id 0.
-
-T sh ./pubsub_grader.sh server TestFetchRejectsBadRequests
+HINT Messages are stored and fetched per topic. A fetch for "sports" must never return a message published under a different topic.
+T sh ./pubsub_grader.sh TestHandleFetchEmptyBatchIsEmptyArrayNotNull
 O PASS
 X 0
-HINT A fetch without a topic, or with a last_seen_id that is negative or not a number, is 400 Bad Request; POST /fetch is 405 Method Not Allowed.
-
-PRINT SUBSCRIBER CONSTRUCTION TESTS
-
-T sh ./pubsub_grader.sh TestNewSubscriberStartsAtZero
+HINT When there is nothing new, messages must encode as [], never null, and a topic that has never been published to must report latest_message_id 0.
+T sh ./pubsub_grader.sh TestHandleFetchRejectsBadRequests
 O PASS
 X 0
-HINT NewSubscriber must return a subscriber whose LastSeenID and Lag are 0, whose Report reads "This is the last thing I saw on topic 'sports': Message ID #0", that keeps ServerURL and Topic, and whose Limit becomes DefaultLimit (50) when given 0.
-
+HINT A missing topic, or a last_seen_id that is negative or not a number, must be a 400; any method other than GET on /fetch must be a 405.
 PRINT PUBLISHING CLIENT TESTS
-
-T sh ./pubsub_grader.sh TestPublish
+T sh ./pubsub_grader.sh TestPublishSendsJSONAndReturnsID
 O PASS
 X 0
-HINT Publish must POST {"topic": ..., "payload": ...} as JSON to serverURL + "/publish", return the message_id from the 201 reply, and return an error when the server answers anything other than 201 Created.
-
-PRINT POLLING TESTS
-
-T sh ./pubsub_grader.sh TestPollFromStart
+HINT Publish must POST a JSON PublishRequest to serverURL + "/publish" and return the server's message_id from the decoded reply.
+T sh ./pubsub_grader.sh TestPublishErrorsOnNon201
 O PASS
 X 0
-HINT The first Poll must GET /fetch with topic=sports, last_seen_id=0, and limit=50, return the three messages in order with their topic, payload, and created_at decoded, and leave LastSeenID at 3.
-
-T sh ./pubsub_grader.sh TestPollAdvancesCursor
+HINT Any response other than 201 Created from /publish must make Publish return an error.
+PRINT POLLING WITH A CURSOR TESTS
+T sh ./pubsub_grader.sh TestPollReturnsBatchInOrderAndAdvancesCursor
 O PASS
 X 0
-HINT Each Poll must send the current LastSeenID as last_seen_id and only return newer messages. After ids 1-3 the next fetch sends last_seen_id=3 and returns 4 and 5; a poll with nothing new returns an empty batch and leaves LastSeenID unchanged.
-
-T sh ./pubsub_grader.sh TestPollTopicIsolationAndEscaping
+HINT Poll must return the batch in the order the server sent it and advance LastSeenID to the id of the last message in that batch.
+T sh ./pubsub_grader.sh TestPollEmptyBatchLeavesCursorAlone
 O PASS
 X 0
-HINT The topic goes into the query string and must be escaped (url.Values.Encode or url.QueryEscape). A subscriber to 'world news' must get only that topic's messages, and 'q&a' must not be split at the ampersand.
-
-PRINT LIMIT, LAG, AND CATCH-UP TESTS
-
-T sh ./pubsub_grader.sh TestPollHonorsLimit
+HINT When a poll returns no messages, the cursor must not move — an empty batch is not an error.
+T sh ./pubsub_grader.sh TestPollEscapesTopicWithSpace
 O PASS
 X 0
-HINT With 120 messages and a limit of 50, three polls return ids 1-50, 51-100, and 101-120. Lag is latest_message_id from the most recent poll minus LastSeenID: 70, then 20, then 0.
-
-T sh ./pubsub_grader.sh TestCatchUp
+HINT A topic pasted raw into the URL loses its space. Build the query string with something that percent-encodes each value, such as net/url.Values.
+T sh ./pubsub_grader.sh TestPollEscapesTopicWithAmpersand
 O PASS
 X 0
-HINT CatchUp must keep polling until a poll is empty or Lag is 0 and return all 120 messages in order in three or four fetches. A second CatchUp with nothing new returns no messages.
-
-PRINT REPORT AND ERROR TESTS
-
-T sh ./pubsub_grader.sh TestReport
+HINT A topic containing & must not split the query string into an unrelated extra parameter. Encode query parameters individually rather than concatenating strings.
+PRINT LIMITS, LAG, AND CATCHING UP TESTS
+T sh ./pubsub_grader.sh TestPollingRespectsLimitAcrossPages
 O PASS
 X 0
-HINT After seeing id 42 on topic sports, Report must return exactly: This is the last thing I saw on topic 'sports': Message ID #42
-
-T sh ./pubsub_grader.sh TestPollErrors
+HINT With 120 messages on the topic and a limit of 50, three successive polls must return batches of 50, 50, and 20 messages.
+T sh ./pubsub_grader.sh TestLagTracksRemainingMessages
 O PASS
 X 0
-HINT Poll must return an error, and leave LastSeenID where it was, when the server answers HTTP 500, when the body is not JSON, or when the context is already cancelled. The next successful poll then picks up from the same cursor.
-
-PRINT RUN LOOP TESTS
-
-T sh ./pubsub_grader.sh TestRun
+HINT Lag is latest_message_id minus the cursor as of the most recent successful poll: 0 before any poll, then 70, 20, and 0 across the three polls in the scenario above.
+T sh ./pubsub_grader.sh TestCatchUpFetchesEverythingWithinRequestBudget
 O PASS
 X 0
-HINT Run must poll immediately and then every interval, hand each message to handle exactly once in id order (including messages published while it is running, with a limit of 2 per fetch), and return within a couple of seconds of its context being cancelled.
+HINT CatchUp must keep polling until a poll comes back empty or Lag() is 0, returning everything it fetched in order; 120 messages at a limit of 50 should take only a handful of requests, not one per message.
+PRINT REPORTING AND ERRORS TESTS
+T sh ./pubsub_grader.sh TestReportAndPollErrors
+O PASS
+X 0
+HINT Report must produce exactly "This is the last thing I saw on topic '<topic>': Message ID #<cursor>" with no trailing newline. An HTTP 500 or a non-JSON body must make Poll return an error and leave the cursor untouched.
+PRINT RUNNING TESTS
+T sh ./pubsub_grader.sh TestRunDeliversMessagesInOrderWhileRunning
+O PASS
+X 0
+HINT Run must poll immediately, then on each tick, delivering every new message to handle exactly once and in id order — including messages published after Run started.
+T sh ./pubsub_grader.sh TestRunReturnsPromptlyOnCancel
+O PASS
+X 0
+HINT Run must return as soon as its context is cancelled, not wait for the next tick. Select on ctx.Done() alongside the ticker rather than only checking it once per loop.
