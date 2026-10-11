@@ -439,7 +439,9 @@ To submit: commit `pubsub-server/main.go`, `pubsub/subscriber.go`, and `pubsub/c
 ASSIGNMENT END
 
 # The submission is the student's repo; pubsub-server/ and pubsub/ live at its
-# root, side by side (no CD needed). simple_pub_sub-tests.zip drops the hidden
+# root, side by side. CD . is required: without a CD tag, CodEval grades a
+# GitHub submission inside a directory named after the assignment
+# (Simple_Pub_Sub/), which does not exist. simple_pub_sub-tests.zip drops the hidden
 # server_test.go + go.mod + go.sum into pubsub-server/, and the hidden
 # subscriber_test.go into pubsub/, plus pubsub_grader.sh at the root. Test
 # results are visible (T). Only the test files themselves are kept from
@@ -452,6 +454,7 @@ ASSIGNMENT END
 # modernc.org/sqlite v1.35.0; pubsub/ compiles against the standard library
 # only, with GOPROXY=off so an import beyond the standard library fails
 # `build` outright rather than failing mysteriously later.
+CD .
 Z simple_pub_sub-tests.zip
 CTO 300
 C sh ./pubsub_grader.sh build
