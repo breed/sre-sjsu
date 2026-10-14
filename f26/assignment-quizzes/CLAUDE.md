@@ -40,3 +40,9 @@ the source is pandoc markdown and `make` renders every `quiz-*.md` to a PDF next
 - fenced code blocks inside a question are indented 3 spaces (the width of `N. `) or pandoc drops them out of the list.
 - example runs are ```` ```io ```` blocks: normal lines are what the user types, lines wrapped in `_..._` are program output and render in italics. introduce them with "Example: (The normal text is what the user types, the *italics* is what the program outputs.)".
 - in a fix-the-bug question, leave two or three blank lines in the listing wherever the fix means adding lines, so students have room to write them in (edits to existing lines need no space).
+
+# uploading grades
+
+- the graded quizzes have the scores paper
+- the pdf of the graded assignment is attached as a comment
+- use `canvas-sak grade-submission COURSE ASSIGNMENT --sisid STUDENT_ID --grade SCORE --attachment PDF_GRADED_ASSIGNMENT` to upload the grades

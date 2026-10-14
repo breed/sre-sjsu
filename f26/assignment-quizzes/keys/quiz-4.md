@@ -2,7 +2,7 @@
 
 Q1 (50 points): minimum grade, no response needed.
 
-## Q2 (25 points) write a program: print the latest message id from a fetch reply
+## Q2 (50 points) write a program: print the latest message id from a fetch reply
 
 ```go
 package main
@@ -45,41 +45,3 @@ deductions:
 - reads the file by name (`os.Open("reply.json")`) instead of standard input: -8
 - parses the JSON by hand with string functions instead of `encoding/json`: -8
 - no struct and no decoding: prints the values from a hard-coded string, or only reads the input: -17
-
-## Q3 (25 points) implement the function: `CatchUp`
-
-```go
-func (s *Subscriber) CatchUp(ctx context.Context) ([]Message, error) {
-	var all []Message
-	for {
-		batch, err := s.Poll(ctx)
-		if err != nil {
-			return all, err
-		}
-		all = append(all, batch...)
-		if len(batch) == 0 || s.Lag() == 0 {
-			return all, nil
-		}
-	}
-}
-```
-
-full credit needs:
-
-- a loop that calls `s.Poll(ctx)` more than once
-- every batch appended to one accumulated slice that is returned
-- a stop condition: `s.Lag() == 0`, an empty batch, or both
-- the error from `Poll` returned instead of polling again
-
-stopping only on an empty batch (one extra request) is fine, and returning `nil` instead of the messages gathered so far on an error is fine.
-
-deductions:
-
-- `append(all, batch)` without the `...`, or accumulating into a slice that is not the one returned: -3
-- calls `s.Poll` with `context.Background()` or a new context instead of `ctx`: -3
-- returns `nil, err` on the first poll error but keeps looping on later ones, or checks the error after using the batch: -3
-- the loop stops after a fixed number of polls (`for i := 0; i < 3; i++`) instead of when caught up: -8
-- ignores the error from `Poll` and keeps looping: -8
-- returns only the last batch: earlier batches are dropped: -8
-- calls `Poll` once and returns its result, no loop: -17
-- the loop has no stop condition, so it never returns once caught up: -17
