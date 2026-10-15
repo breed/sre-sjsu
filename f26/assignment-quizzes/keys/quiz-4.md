@@ -25,9 +25,34 @@ func main() {
 }
 ```
 
+alternate solution with `json.Unmarshal` (same struct, one more import):
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+)
+
+type Reply struct {
+	Topic    string `json:"topic"`
+	LatestID int64  `json:"latest_message_id"`
+}
+
+func main() {
+	data, _ := io.ReadAll(os.Stdin)
+	var r Reply
+	json.Unmarshal(data, &r)
+	fmt.Printf("%s is at message %d\n", r.Topic, r.LatestID)
+}
+```
+
 full credit needs:
 
-- `package main`, imports for `encoding/json`, `fmt`, and `os`, and `func main()`
+- `package main`, imports for `encoding/json`, `fmt`, and `os` (plus `io` for the `Unmarshal` version), and `func main()`
 - a struct with two fields for the topic and the latest id
 - the latest id field mapped to the JSON key `latest_message_id`, either with a `json:"latest_message_id"` tag or by naming the field so Go's case-insensitive match finds it
 - decoding standard input into the struct: `json.NewDecoder(os.Stdin).Decode(&r)`, or `io.ReadAll(os.Stdin)` followed by `json.Unmarshal(data, &r)`
