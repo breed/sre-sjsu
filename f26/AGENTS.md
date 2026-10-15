@@ -62,7 +62,6 @@ to log into concourse: log into sjsu.instructure.com and open the concourse syll
     * a link to the study guide
     * a link to the chapter quiz
     * a link to the slides
-    * a link to a discussion for interesting concepts for the week, the title will be "Discussion: MODULE_TITLE"
 
 # quizzes
 
@@ -113,14 +112,9 @@ every assignment has a link to a corresponding ungraded discussion titled "Discu
 
 - in the discussion description say that the discussion is used for questions and issues related to ASSIGNMENT_TITLE and include a link back to the assignment
 
-# interesting conception discussion
+# interesting concept discussion (discontinued 2026-10-14)
 
-there will be a canvas discussion for each of the weeks, except the first two, where students can reply with their own interesting study guide question.
-
-- the discussion will be a graded discussion worth one point
-- allow threaded replies but only graders can like
-- in the description mention the topic of the discussion, the reply should be phrased as a study question, and the reply should be insightful and unique --- the concept is not covered in the study guide or a previous reply
-- make the due date and util date be at 1:00 on the day that the topic is first covered. make the available date a week before
+the weekly graded "Discussion: MODULE_TITLE" study discussions are no longer part of the course. do not create new ones. the existing ones (weeks 3, 4, 9-14) were moved to the `Imported Assignments` group (0%) with omit-from-final-grade set; the `Study Discussion` group (3%) is now empty. the old files remain in `canvas/discussions` for reference only.
 
 # derived grades
 
@@ -140,7 +134,7 @@ for an assignment NAME in `canvas/assignments`:
 - `NAME.md` : the canvas assignment description. canvas-sak's assignment upload is a stub, so push description changes through the canvas API (render the body with canvas-sak's `md2htmlstr` and set the assignment description)
 - `NAME-rubric.txt` : the rubric in canvas-sak format. apply with `canvas-sak rubrics "CMPE-189 Sec 03" "RUBRIC TITLE" --update-with canvas/assignments/NAME-rubric.txt --no-dryrun`
 - `NAME.codeval` : the description verbatim from `NAME.md` (body after the front matter) between `ASSIGNMENT START TITLE` and `ASSIGNMENT END`, then the grading tags. keep it regenerated from the md so the two never diverge
-- `NAME-tests.zip` : the `Z` payload, built from the support files: `cd canvas/assignments/NAME/support_files && zip ../../NAME-tests.zip *`
+- `NAME-tests.zip` : the `Z` payload, built from the support files: `cd canvas/assignments/NAME/support_files && zip -r ../../NAME-tests.zip *` (-r because some, like simple_pub_sub, have subdirectories)
 - `NAME/support_files/` : the hidden test file and the grader helper script
 - `NAME/solution/` : a reference solution
 

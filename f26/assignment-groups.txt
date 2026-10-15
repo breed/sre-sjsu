@@ -18,5 +18,4 @@ Communication: Networking Topology Quiz
 In-class iClicker: 3%
 
 Study Discussion: 3%
-Discussion: Week 3: Compute: from single-processor to multi-processor to Cloud
-Discussion: Week 4: Communication: networking topology
+(discontinued; discussions moved to Imported Assignments)
