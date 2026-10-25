@@ -4,11 +4,13 @@ exam: 2
 
 1. (50 points) 50 points minimum. (You don't need to do anything for this question.)
 
+2. (2 points) According to Google's postmortem data, what triggers the majority of incidents?
+
 3. (2 points) Every cluster of a service breaks at 4,000 QPS and the peak load is 14,000 QPS, spread evenly across clusters. How many clusters are needed for N + 2 redundancy? Show your work.
 
    \vspace{0.4in}
 
-4. (2 points) A thread-per-request server has a queue in front of its thread pool that holds 8 times as many requests as there are threads, and each request takes 50 ms on a thread. When the queue is full, how long does a newly arriving request take to complete, and where is most of that time spent?
+4. (2 points) A thread-per-request server has a queue in front of its thread pool with 16 threads that holds 18 requests, and each request takes 100 ms on a thread. When the queue is full, how long does a newly arriving request take to complete, and where is most of that time spent?
 
    \vspace{0.4in}
 
@@ -26,56 +28,36 @@ exam: 2
 
 10. (2 points) Paxos requires a majority of acceptors to agree before a value is committed. Why does requiring a majority guarantee that two different values can never both be committed for the same proposal?
 
-11. (2 points) A consensus group must keep working while 3 replicas are down at the same time. How many replicas does it need if failures are crash failures, and how many if Byzantine failures must also be tolerated?
+11. (2 points) A five-replica consensus group using majority quorums is grown to six replicas. How many simultaneous replica failures can each configuration survive and still make progress? What does that say about the sixth replica?
 
     \vspace{0.3in}
 
-12. (2 points) Each consensus operation requires a durable disk write that takes 4 ms. Roughly what is the maximum number of consensus operations per second, and name one technique that raises that limit.
+12. (2 points) Give an example of an infrastructure-centric configuration and the user-centric configuration it could be replaced by.
 
-    \vspace{0.3in}
+13. (2 points) What is a dynamic default? Give one example.
 
-13. (2 points) A five-replica consensus group is grown to six replicas. How many simultaneous replica failures can each configuration survive and still make progress? What does that say about the sixth replica?
+14. (2 points) The chapter asks whether configuration is code or data. What should the system infrastructure itself consume?
 
-    \vspace{0.3in}
+15. (2 points) Give an example of a configuration value that passes syntax validation but fails semantic validation.
 
-14. (2 points) You are monitoring a consensus group and see the view number (leader term) climbing rapidly. What is happening?
+16. (2 points) List the three properties the chapter says a configuration change must have to be safe.
 
-15. (2 points) Give an example of an infrastructure-centric configuration question and the user-centric question it could be replaced by.
+17. (2 points) What does it mean for a configuration to be hermetic, and why does it matter?
 
-16. (2 points) What is a dynamic default? Give one example.
+18. (2 points) In a canary deployment, what is the canary and what is the control?
 
-17. (2 points) The chapter asks whether configuration is code or data. What should the system infrastructure itself consume, and where does any programming or templating belong?
-
-18. (2 points) Give an example of a configuration value that passes syntax validation but fails semantic validation.
-
-19. (2 points) List the three properties the chapter says a configuration change must have to be safe.
-
-20. (2 points) What does it mean for a configuration to be hermetic, and why does that matter for rolling back?
-
-21. (2 points) According to Google's postmortem data, what triggers the majority of incidents?
-
-22. (2 points) In a canary deployment, what is the canary and what is the control?
-
-23. (2 points) A release candidate is deployed as a canary that receives 4% of a service's traffic, and the service's overall error rate rises from 0% to 1%. What fraction of the canary's requests are failing? Show your work.
+19. (2 points) A release candidate is deployed as a canary that receives 5% of a service's traffic, and **the service's overall error rate** rises from 0% to 2%. What percentage of the canary's requests are failing? Show your work.
 
     \vspace{0.4in}
 
-24. (2 points) Why does the chapter strongly advise running only one canary deployment at a time?
+20. (2 points) Why does the chapter strongly advise running only one canary deployment at a time?
 
-25. (2 points) Why is CPU usage a poor metric for deciding whether a canary is bad?
+21. (2 points) Why is CPU usage a poor metric for deciding whether a canary is bad?
 
-26. (2 points) A canary runs for 30 minutes and is judged by an error metric that is computed once per hour. What is wrong with that, and what is the rule about metric intervals?
+22. (2 points) A canary runs for 30 minutes and is judged by an error metric that is computed once per hour. What is wrong with that, and what is the rule about metric intervals?
 
-27. (2 bonus points) A screen-resolution dialog that counts down and reverts unless you confirm, and an administrator who firewalls themselves out of a machine, illustrate the same problem. What is the problem, and what should a configuration system do about such changes?
+23. (2 points) Why does the chapter insist that a distributed lock be a renewable lease with a timeout rather than a lock held until released?
 
-# Spare questions
+24. (2 bonus points) Each consensus operation requires a durable disk write that takes 4 ms. Roughly what is the maximum number of consensus operations per second, and name one technique that raises that limit.
 
-28. (2 points) The chapter distinguishes a process health check from a service health check. Which component uses each, and why does keeping them separate matter during an overload?
-
-29. (2 points) Why does the chapter insist that a distributed lock be a renewable lease with a timeout rather than a lock held until released?
-
-30. (2 points) What are the two failure domains a consensus system can never escape, and what does that imply you must do?
-
-31. (2 points) Why should the application of a configuration change be logged separately from its commit?
-
-32. (2 points) What is traffic teeing, and how can a cache shared between the canary and the control spoil the performance numbers it gives you?
+    \vspace{0.3in}
