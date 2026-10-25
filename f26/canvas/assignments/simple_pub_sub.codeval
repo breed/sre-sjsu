@@ -453,7 +453,12 @@ ASSIGNMENT END
 # compile both modules. pubsub-server/ compiles under Go 1.22 against
 # modernc.org/sqlite v1.35.0; pubsub/ compiles against the standard library
 # only, with GOPROXY=off so an import beyond the standard library fails
-# `build` outright rather than failing mysteriously later.
+# `build` outright rather than failing mysteriously later. The go line in the
+# student's pubsub/go.mod is pinned to 1.22 first, since `go mod init` on a
+# newer Go writes a version the image can't run (GOTOOLCHAIN=local, so Go
+# never tries to download one). There is no separate go vet step: the
+# skeletons' planted bugs (like the malformed message_id struct tag) are for
+# the tests to catch, not `build`. test_pubsub_grader.sh checks all of this.
 CD .
 Z simple_pub_sub-tests.zip
 CTO 300

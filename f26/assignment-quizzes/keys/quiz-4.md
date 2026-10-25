@@ -59,14 +59,21 @@ full credit needs:
 - printing the two values in the sentence `sports is at message 45`
 
 the struct and field names are the student's choice, the `topic` field needs no tag because the name matches, and ignoring the error from `Decode` is fine.
+it is also fine if the quotes are wrong or small things like missing err from result.
 
-deductions:
+minimal credit 15 points:
 
-- a missing import or a missing `package main`: -3
-- the struct fields are unexported (lowercase) so the decoder cannot fill them: -3
-- decodes into the struct but prints a different sentence (extra words, missing the topic or the id): -3
-- passes `r` instead of `&r` to `Decode` or `Unmarshal`: -3
-- the latest id field has no tag and a name the decoder cannot match to `latest_message_id` (`LatestID`, `Latest`): -8
-- reads the file by name (`os.Open("reply.json")`) instead of standard input: -8
-- parses the JSON by hand with string functions instead of `encoding/json`: -8
-- no struct and no decoding: prints the values from a hard-coded string, or only reads the input: -17
+- has a main function
+- has an import section with some of the correct imports
+- has a mostly correct print function
+
+points above minimal (must get minimal credit):
+
+- a missing import: -3
+- the struct fields are unexported (lowercase) so the decoder cannot fill them: -5
+- decodes into the struct but prints a different sentence (extra words, missing the topic or the id): -5
+- passes `r` instead of `&r` to `Decode` or `Unmarshal`: -5
+- missing json strings: -5
+- doesn't read standard input correctly: -5
+- parses the JSON by hand with string functions instead of `encoding/json`: -5
+- no struct and no decoding: prints the values from a hard-coded string, or only reads the input: -2
