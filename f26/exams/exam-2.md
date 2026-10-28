@@ -60,12 +60,10 @@ exam: 2
 
 24. (2 points) Why is CPU usage a poor metric for deciding whether a canary is bad?
 
-25. (2 points) A canary runs for 30 minutes and is judged by an error metric that is computed once per hour. What is wrong with that, and what is the rule about metric intervals?
+25. (2 points) Why does the chapter insist that a distributed lock be a renewable lease with a timeout rather than a lock held until released?
 
-26. (2 points) Why does the chapter insist that a distributed lock be a renewable lease with a timeout rather than a lock held until released?
+26. (2 points) Each consensus operation requires a durable disk write that takes 4 ms. Roughly what is the maximum number of consensus operations per second, and name one technique that raises that limit.
 
-27. (2 points) Each consensus operation requires a durable disk write that takes 4 ms. Roughly what is the maximum number of consensus operations per second, and name one technique that raises that limit.
-
-28. (2 bonus points) Give 4 of the 8 fallacies of distributed computing that were covered in class. (Not including "The configuration is correct".) 1 point partial credit for two correct ones. -1 point for each incorrect one.
+27. (2 bonus points) Give 4 of the 8 fallacies of distributed computing that were covered in class. (Not including "The configuration is correct".) 1 point partial credit for two correct ones. -1 point for each incorrect one.
 
     \vspace{0.3in}
