@@ -243,18 +243,9 @@ needs: it varies for reasons unrelated to the release (not attributable, or not 
 impact) **and** the consequence: noise / false positives that get ignored. Either half alone
 is 1.
 
-**Q25. metric interval versus canary duration**
-
-A one-hour bucket covers more than the whole canary, so errors from before the canary started
-(or from an unrelated event) get counted against it and a good release is judged bad. The
-metric's interval must be the same as or shorter than the canary duration.
-
-needs: errors outside the canary window get attributed to the canary **and** the rule that
-intervals must be no longer than the canary. Either half alone is 1.
-
 ## Week 8 again --- managing critical state
 
-**Q26. locks as leases**
+**Q25. locks as leases**
 
 If the holder crashes or is partitioned away while holding an indefinite lock, nobody can ever
 take the lock again; a lease expires on its own unless the holder keeps renewing it, so the lock
@@ -263,7 +254,7 @@ is released when the holder disappears.
 needs: a dead/partitioned holder would hold the lock forever **and** the lease expires unless
 renewed. Either half alone is 1.
 
-**Q27. disk-write throughput (calculate)**
+**Q26. disk-write throughput (calculate)**
 
 Each operation has to wait for its 4 ms write, so about 1,000 / 4 = **250 operations per
 second**. Batching many operations into one disk write (or one round of messages) raises the
@@ -275,7 +266,7 @@ needs: 250 **and** one of the techniques. "Faster disks" is acceptable but weak;
 
 ## Bonus
 
-**Q28. four of the eight fallacies (bonus)**
+**Q27. four of the eight fallacies (bonus)**
 
 The eight fallacies of distributed computing: the network is reliable; latency is zero;
 bandwidth is infinite; the network is secure; topology does not change; there is one
