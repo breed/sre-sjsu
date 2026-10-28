@@ -4,6 +4,8 @@ exam: 2
 
 1. (50 points) 50 points minimum. (You don't need to do anything for this question.)
 
+   \vspace{-0.8in}
+
 2. (2 points) List the two of the four golden signals of monitoring.
 
 3. (2 points) According to Google's postmortem data, what triggers the majority of incidents?
