@@ -1,0 +1,128 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"sort"
+	"time"
+)
+
+// The grader's main(): datasets and target SLOs that differ from the
+// assignment, so the report has to be computed, not copied. The scenario is
+// chosen by the first command-line argument; see slo_evaluator_test.go for the
+// numbers each one must produce.
+
+// spike changes one endpoint's metrics in the windows [from, to).
+type spike struct {
+	from, to int
+	endpoint string
+	apply    func(m *EndpointMetrics)
+}
+
+type scenario struct {
+	windows int
+	target  float64
+	spikes  []spike
+}
+
+func latency(ms float64) func(*EndpointMetrics) {
+	return func(m *EndpointMetrics) { m.P95LatencyMs = ms }
+}
+
+func good(n int) func(*EndpointMetrics) {
+	return func(m *EndpointMetrics) { m.GoodRequests = n }
+}
+
+func idle() func(*EndpointMetrics) {
+	return func(m *EndpointMetrics) { m.TotalRequests = 0; m.GoodRequests = 0 }
+}
+
+// missing is applied by deleting the endpoint from the window instead.
+var missing func(*EndpointMetrics)
+
+var scenarios = map[string]scenario{
+	// 12 allowed, 10 bad, 2 remaining = 20% of the budget: STATUS_WARNING
+	"warning600": {600, 0.980, []spike{
+		{50, 57, "/api/authenticate", latency(250.0)},
+		{300, 303, "/api/syncData", good(99800)},
+	}},
+	// 5 allowed, 2 bad, 3 remaining: STATUS_OK
+	"ok5000": {5000, 0.999, []spike{
+		{1000, 1001, "/api/createAccount", latency(600.0)},
+		{4000, 4001, "/api/syncData", good(99899)},
+	}},
+	// 100 allowed, 115 bad (60 latency, 30 availability, 25 idle): FREEZE_RELEASES
+	"freeze2000": {2000, 0.950, []spike{
+		{100, 160, "/api/syncData", latency(101.0)},
+		{500, 530, "/api/authenticate", good(980)},
+		{1500, 1525, "/api/createAccount", idle()},
+	}},
+	// 1 allowed, 1 bad, 0 remaining: STATUS_WARNING
+	"warning1440": {1440, 0.999, []spike{
+		{720, 721, "/api/authenticate", latency(201.0)},
+	}},
+	// 12 allowed, 7 bad (4 availability, 2 latency, 1 missing endpoint): STATUS_OK
+	"ok250": {250, 0.950, []spike{
+		{10, 14, "/api/createAccount", good(95)},
+		{100, 102, "/api/syncData", latency(150.0)},
+		{200, 201, "/api/createAccount", missing},
+	}},
+	// 250 allowed, 260 bad: FREEZE_RELEASES
+	"freeze5000": {5000, 0.950, []spike{
+		{0, 200, "/api/syncData", latency(300.0)},
+		{3000, 3060, "/api/authenticate", good(900)},
+	}},
+}
+
+func build(s scenario) ([]MinuteWindow, SLOConfig) {
+	config := SLOConfig{
+		TargetCompositeSLO: s.target,
+		EndpointRules: map[string]EndpointThreshold{
+			"/api/createAccount": {MinAvailability: 0.990, MaxP95LatencyMs: 500.0},
+			"/api/authenticate":  {MinAvailability: 0.990, MaxP95LatencyMs: 200.0},
+			"/api/syncData":      {MinAvailability: 0.999, MaxP95LatencyMs: 100.0},
+		},
+	}
+	start := time.Date(2026, 11, 16, 13, 0, 0, 0, time.UTC)
+	windows := make([]MinuteWindow, s.windows)
+	for i := range windows {
+		metrics := map[string]EndpointMetrics{
+			"/api/createAccount": {Endpoint: "/api/createAccount", TotalRequests: 100, GoodRequests: 100, P95LatencyMs: 250.0},
+			"/api/authenticate":  {Endpoint: "/api/authenticate", TotalRequests: 1000, GoodRequests: 998, P95LatencyMs: 120.0},
+			"/api/syncData":      {Endpoint: "/api/syncData", TotalRequests: 100000, GoodRequests: 99950, P95LatencyMs: 45.0},
+		}
+		for _, sp := range s.spikes {
+			if i < sp.from || i >= sp.to {
+				continue
+			}
+			if sp.apply == nil {
+				delete(metrics, sp.endpoint)
+				continue
+			}
+			m := metrics[sp.endpoint]
+			sp.apply(&m)
+			metrics[sp.endpoint] = m
+		}
+		windows[i] = MinuteWindow{WindowID: i + 1, Timestamp: start.Add(time.Duration(i) * time.Minute), Metrics: metrics}
+	}
+	return windows, config
+}
+
+func main() {
+	name := "warning600"
+	if len(os.Args) > 1 {
+		name = os.Args[1]
+	}
+	s, ok := scenarios[name]
+	if !ok {
+		names := make([]string, 0, len(scenarios))
+		for n := range scenarios {
+			names = append(names, n)
+		}
+		sort.Strings(names)
+		fmt.Fprintf(os.Stderr, "unknown scenario %q; known: %v\n", name, names)
+		os.Exit(2)
+	}
+	windows, config := build(s)
+	PrintReport(windows, config)
+}

@@ -1,4 +1,4 @@
-Week 11 Homework Rubric (20 pts)
+SLO Game Rubric (20 pts)
 * Aggregate SLI and SLO Evaluation (3 pts): Computes the global request-ratio availability SLI from the ten-minute request volumes, evaluates it against the 99.5% SLO, and explains how global aggregation fails to protect the new-registration CUJ.
   - Full Marks (3 pts)
   - No Marks (0 pts)
@@ -8,12 +8,15 @@ Week 11 Homework Rubric (20 pts)
 * Error Budget, Burn Rate, and Policy (3 pts): Computes the allowed Bad Minutes for the 99.9% target, the days until a 2-Bad-Minutes-per-hour burn exhausts the budget, and the action SRE enforces at 0 minutes remaining.
   - Full Marks (3 pts)
   - No Marks (0 pts)
-* EvaluateMinuteWindow (6 pts): Checks every endpoint in config.EndpointRules, treats a missing endpoint or TotalRequests == 0 as an omission failure, computes availability as GoodRequests / TotalRequests, and marks the window Bad with FailedEndpoint and FailureReason when any endpoint misses its availability or P95 latency threshold.
-  - Full Marks (6 pts)
+* EvaluateMinuteWindow (5 pts): Checks every endpoint in config.EndpointRules, treats a missing endpoint or TotalRequests == 0 as an omission failure, computes availability as GoodRequests / TotalRequests, and marks the window Bad with FailedEndpoint and FailureReason when any endpoint misses its availability or P95 latency threshold.
+  - Full Marks (5 pts)
   - No Marks (0 pts)
 * EvaluateCompositeSLO (4 pts): Counts good and bad windows, computes AchievedSLO, AllowedBadWindows = floor(M_total * (1.0 - TargetCompositeSLO)), and RemainingBudget, and sets PolicyStatus to StatusFreezeDeploys, StatusWarning, or StatusOK by the stated rules.
   - Full Marks (4 pts)
   - No Marks (0 pts)
-* Simulation and Report (2 pts): main() builds the 1,000-window dataset (800 healthy, 150 /api/syncData latency spikes, 50 /api/createAccount outages), runs EvaluateCompositeSLO at 99.0%, and prints the summary report matching the expected output.
+* PrintReport (2 pts): PrintReport(windows, config) in slo_evaluator.go runs EvaluateCompositeSLO and prints the summary report with total windows, bad window breakdown by endpoint, achieved SLO percentage, remaining budget, and the final PolicyStatus, computed from whatever windows and target SLO it is given.
   - Full Marks (2 pts)
+  - No Marks (0 pts)
+* main.go (1 pts): main.go holds only main(), which builds the 1,000-window dataset (800 healthy, 150 /api/syncData latency spikes, 50 /api/createAccount outages) and calls PrintReport with a 99.0% target so the output matches the expected report.
+  - Full Marks (1 pts)
   - No Marks (0 pts)

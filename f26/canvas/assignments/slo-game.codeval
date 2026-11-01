@@ -1,16 +1,11 @@
-title: Week 11 Homework
-points: 20
-assignment_group: Assignments
-submission_types: online_text_entry
-published: true
-
+ASSIGNMENT START SLO Game
 **Topic:** Week 11: Identifying and Setting Service Level Objectives (SLOs)
 
 **Weight:** Take-Home Lab (20 points)
 
-**Due:** Monday, November 16, 2026 at 1:00 PM. Submit your written answers as a text entry in Canvas along with the git commit hash of your `slo_evaluator.go`.
+**Due:** Monday, November 16, 2026 at 1:00 PM. Submit your written answers as a text entry in Canvas along with the git commit hash of your submission.
 
-**Questions and issues:** post to [Discussion: Week 11 Homework](https://sjsu.instructure.com/courses/1632479/discussion_topics/5968692)
+**Questions and issues:** post to [Discussion: SLO Game](https://sjsu.instructure.com/courses/1632479/discussion_topics/5968692)
 
 ---
 
@@ -146,16 +141,18 @@ type OverallSLOResult struct {
         - If RemainingBudget < 0: Return StatusFreezeDeploys
         - Else if RemainingBudget <= int(float64(AllowedBadWindows) * 0.20) (less than 20% budget remaining): Return StatusWarning
         - Else: Return StatusOK
-3. Write a main() function that constructs a simulated dataset of 1,000 consecutive 1-minute windows containing:
+3. PrintReport(windows []MinuteWindow, config SLOConfig)
+    1. Run EvaluateCompositeSLO on the windows, and print a formatted summary report showing total windows, bad window count breakdown by endpoint, achieved SLO percentage, remaining budget, and the final PolicyStatus.
+4. Write a main() function in a separate file, main.go, that constructs a simulated dataset of 1,000 consecutive 1-minute windows containing:
     - 800 normal windows: All 3 endpoints healthy
     - 150 high-latency windows on /api/syncData: Latency spikes to 150ms (exceeding 100ms threshold)
     - 50 outage windows on /api/createAccount: Availability drops to 80% (exceeding 99% threshold)
 
-Run EvaluateCompositeSLO with a target SLO of 99.0% (TargetCompositeSLO=0.990), and print a formatted summary report showing total windows, bad window count breakdown by endpoint, achieved SLO percentage, remaining budget, and the final PolicyStatus.
+    Call PrintReport with those windows and a target SLO of 99.0% (TargetCompositeSLO=0.990). main.go must contain only main(): we will test your report by replacing main.go with our own main() that calls PrintReport with a different dataset and target SLO, so everything else must be in slo_evaluator.go.
 
 ## Expected output
 
-When executed with go run slo_evaluator.go, your program should produce output matching the following structure:
+When executed with go run . in the directory holding slo_evaluator.go and main.go, your program should produce output matching the following structure:
 
 ```
 ===============================================================
@@ -180,3 +177,104 @@ OPERATIONAL POLICY DECISION:
   >>> FREEZE_RELEASES: Error Budget Exhausted! Feature Freeze Engaged <<<
 ===============================================================
 ```
+ASSIGNMENT END
+
+# The submission is the student's repo. CD . is required: without it CodEval
+# grades a GitHub submission inside a directory named after the assignment,
+# which does not exist. slo-game-tests.zip drops the hidden
+# slo_evaluator_test.go, the grader's replacement main (grader_main.go.txt),
+# and the slo_grader.sh helper at the repo root. The assignment does not name
+# a directory for slo_evaluator.go, so build looks in slo/, then the root,
+# then anywhere in the repo, and makes two standalone modules under
+# .slo_grade/: the student's program as written, and slo_evaluator.go with
+# the grader's main.go (six datasets of 250 to 5,000 windows at 95%, 98%, and
+# 99.9% targets, chosen by command-line argument) plus the hidden
+# test. Test results are visible (T): a failure shows the go test output plus
+# the hint. Only the test file and the grader's main are kept from students.
+CD .
+Z slo-game-tests.zip
+CTO 600
+
+C sh ./slo_grader.sh build
+TO 180
+
+PRINT EVALUATE MINUTE WINDOW TESTS
+
+T sh ./slo_grader.sh TestHealthyWindowIsGood
+O PASS
+X 0
+HINT When every endpoint in config.EndpointRules is within its availability and P95 latency thresholds, EvaluateMinuteWindow must return IsGoodWindow = true with an empty FailedEndpoint and the window's WindowID.
+
+T sh ./slo_grader.sh TestLowAvailabilityIsBad
+O PASS
+X 0
+HINT /api/createAccount with 80 good out of 100 requests is 80% availability, below its 99.0% MinAvailability: the window is bad, FailedEndpoint is /api/createAccount, and FailureReason is set.
+
+T sh ./slo_grader.sh TestHighLatencyIsBad
+O PASS
+X 0
+HINT /api/syncData with P95LatencyMs 150 is above its 100ms MaxP95LatencyMs: the window is bad, FailedEndpoint is /api/syncData, and FailureReason is set. Check latency even when availability passes.
+
+T sh ./slo_grader.sh TestMissingEndpointIsBad
+O PASS
+X 0
+HINT An endpoint in config.EndpointRules that is missing from window.Metrics, or has TotalRequests == 0, is an omission failure: the window is bad and FailedEndpoint names that endpoint. Never divide by TotalRequests before checking it.
+
+T sh ./slo_grader.sh TestThresholdBoundaries
+O PASS
+X 0
+HINT The checks are strict: Availability < MinAvailability and P95LatencyMs > MaxP95LatencyMs. 99 good of 100 at a 0.99 threshold passes, 989 good of 1000 fails; P95 exactly 500ms at a 500ms threshold passes, 501ms fails. Compute availability as float64(GoodRequests) / float64(TotalRequests).
+
+PRINT EVALUATE COMPOSITE SLO TESTS
+
+T sh ./slo_grader.sh TestCompositeCounts
+O PASS
+X 0
+HINT For 1,000 windows with 150 /api/syncData latency spikes and 50 /api/createAccount outages, EvaluateCompositeSLO must report TotalWindows 1000, GoodWindows 800, BadWindows 200, and AchievedSLO 0.80 (GoodWindows / TotalWindows).
+
+T sh ./slo_grader.sh TestCompositeBudget
+O PASS
+X 0
+HINT AllowedBadWindows = floor(TotalWindows x (1.0 - TargetCompositeSLO)) and RemainingBudget = AllowedBadWindows - BadWindows: 1,000 windows at 99.0% allow 10, so 200 bad windows leave -190 and StatusFreezeDeploys; 40,320 healthy windows at 99.9% allow 40, leave 40, and give StatusOK.
+
+T sh ./slo_grader.sh TestPolicyStatus
+O PASS
+X 0
+HINT With 10 allowed bad windows, 20% of the budget is int(float64(10) * 0.20) = 2. RemainingBudget < 0 is StatusFreezeDeploys, RemainingBudget <= 2 is StatusWarning (so 8, 9, or 10 bad windows warn), and anything above that is StatusOK.
+
+PRINT REPORT TESTS
+
+T sh ./slo_grader.sh TestMainReport
+O PASS
+X 0
+HINT go run . with your main.go must print the report from the assignment for the 1,000-window simulation: Target Composite SLO 99.00%, 1000 windows evaluated, 800 good, 200 bad, Achieved Composite SLO 80.00%, 10 allowed bad windows, Remaining Error Budget -190, a breakdown line with 150 Bad Minutes for /api/syncData and 50 Bad Minutes for /api/createAccount, and the FREEZE_RELEASES policy decision.
+
+T sh ./slo_grader.sh TestReportWarning600
+O PASS
+X 0
+HINT Your main.go is replaced by one that calls PrintReport with 600 windows at a 98.0% target, 7 of them with P95 latency 250ms on /api/authenticate and 3 with 99,800 good of 100,000 requests on /api/syncData. The report must show 600 windows, 590 good, 10 bad, Achieved Composite SLO 98.33%, 12 allowed bad windows, Remaining Error Budget 2, 7 Bad Minutes for /api/authenticate, 3 Bad Minutes for /api/syncData, and STATUS_WARNING (2 remaining is not more than 20% of 12). Every number must come from the windows and config PrintReport is given.
+
+T sh ./slo_grader.sh TestReportOK5000
+O PASS
+X 0
+HINT PrintReport with 5,000 windows at a 99.9% target: floor(5000 x 0.001) = 5 allowed bad windows. One /api/createAccount latency spike (600ms) and one /api/syncData availability dip (99,899 of 100,000) make 2 bad windows, 4998 good, Achieved Composite SLO 99.96%, Remaining Error Budget 3, and STATUS_OK.
+
+T sh ./slo_grader.sh TestReportFreeze2000
+O PASS
+X 0
+HINT PrintReport with 2,000 windows at a 95.0% target: 100 allowed bad windows. 60 /api/syncData latency spikes (101ms), 30 /api/authenticate availability dips (980 of 1000), and 25 minutes where /api/createAccount has TotalRequests 0 (an omission failure) make 115 bad windows, 1885 good, Achieved Composite SLO 94.25%, Remaining Error Budget -15, breakdown lines of 60, 30, and 25 Bad Minutes, and FREEZE_RELEASES.
+
+T sh ./slo_grader.sh TestReportWarning1440
+O PASS
+X 0
+HINT PrintReport with 1,440 windows at a 99.9% target: floor(1440 x 0.001) = floor(1.44) = 1 allowed bad window. A single /api/authenticate latency spike (201ms) uses it: 1439 good, 1 bad, Achieved Composite SLO 99.93%, Remaining Error Budget 0, and STATUS_WARNING because 0 is not more than int(1 x 0.20) = 0.
+
+T sh ./slo_grader.sh TestReportOK250
+O PASS
+X 0
+HINT PrintReport with 250 windows at a 95.0% target: floor(12.5) = 12 allowed bad windows. 4 /api/createAccount availability dips (95 of 100), 1 minute with no /api/createAccount entry in window.Metrics at all, and 2 /api/syncData latency spikes (150ms) make 7 bad windows, 243 good, Achieved Composite SLO 97.20%, Remaining Error Budget 5, 5 Bad Minutes for /api/createAccount, 2 for /api/syncData, and STATUS_OK.
+
+T sh ./slo_grader.sh TestReportFreeze5000
+O PASS
+X 0
+HINT PrintReport with 5,000 windows at a 95.0% target: 250 allowed bad windows. 200 /api/syncData latency spikes (300ms) and 60 /api/authenticate availability dips (900 of 1000) make 260 bad windows, 4740 good, Achieved Composite SLO 94.80%, Remaining Error Budget -10, and FREEZE_RELEASES.
