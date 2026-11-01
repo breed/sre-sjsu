@@ -74,6 +74,12 @@ the quiz cap is applied the same way as CMPE 30:
   Calculations`, and the incident postmortem stay as they are
 - some quizzes cover more than one assignment: quiz 2 (Terraforming my MoTD) was folded into
   quiz 3, so both MoTD assignments are capped by the gRPC quiz
+- `SLO Game` (week 11, due 2026-11-16) is half written SLO math and half a Go program; its raw
+  grade is the 20-point canvas rubric (8 written, 12 code, with the codeval results as the
+  evidence for the code criteria), not a bare codeval score. its in-class quiz is quiz 5 and the
+  `Quiz for SLO Game (in-class)` column does not exist yet (as of 2026-10-31); create it with the
+  recipe in `../assignment-quizzes/CLAUDE.md` before deriving. `SLO_Game` is also a substring
+  of the quiz and combined names, so the exact-title tiebreak resolves it like `Simple_Pub_Sub`
 - assignment and quiz variable names:
 
 |Combined target                                               |RAW_ASSIGNMENT                                      |ASSIGNMENT_QUIZ (canvas title)                                           |formula name for the quiz                                      |
@@ -82,6 +88,7 @@ the quiz cap is applied the same way as CMPE 30:
 |Combined Terraforming my MoTD                                 |Terraforming_my_MoTD                                |Quiz for My MoTD with gRPC (in-class)                                    |Quiz_for_My_MoTD_with_gRPC                                     |
 |Combined My MoTD with gRPC                                    |My_MoTD_with_gRPC                                   |Quiz for My MoTD with gRPC (in-class)                                    |Quiz_for_My_MoTD_with_gRPC                                     |
 |Combined Simple Pub/Sub                                       |Simple_Pub_Sub                                      |Quiz for Simple Pub/Sub (in-class)                                       |Quiz_for_Simple_Pub_Sub                                        |
+|Combined SLO Game                                             |SLO_Game                                            |Quiz for SLO Game (in-class)                                             |Quiz_for_SLO_Game                                              |
 
 - create the target first. `canvas-sak update-assignment --create --assignment-group Assignments`
   does not work here: `Assignments` is a substring of `Imported Assignments`, so the group filter
