@@ -10,7 +10,7 @@ published: true
 
 **Due:** Monday, November 16, 2026 at 1:00 PM. Submit your written answers as a text entry in Canvas along with the git commit hash of your `slo_evaluator.go`.
 
-**Questions and issues:** post to [Discussion: Week 11 Homework](DISCUSSION_URL)
+**Questions and issues:** post to [Discussion: Week 11 Homework](https://sjsu.instructure.com/courses/1632479/discussion_topics/5968692)
 
 ---
 
