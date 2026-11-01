@@ -76,9 +76,9 @@ the quiz cap is applied the same way as CMPE 30:
   quiz 3, so both MoTD assignments are capped by the gRPC quiz
 - `SLO Game` (week 11, due 2026-11-16) is half written SLO math and half a Go program; its raw
   grade is the 20-point canvas rubric (8 written, 12 code, with the codeval results as the
-  evidence for the code criteria), not a bare codeval score. its in-class quiz is quiz 5 and the
-  `Quiz for SLO Game (in-class)` column does not exist yet (as of 2026-10-31); create it with the
-  recipe in `../assignment-quizzes/CLAUDE.md` before deriving. `SLO_Game` is also a substring
+  evidence for the code criteria), not a bare codeval score. its in-class quiz is quiz 5, given
+  wed 2026-11-18, and its `Quiz for SLO Game (in-class)` column (id 7938301) is in the `Quiz`
+  group with due and until at 2:30 PM that day. `SLO_Game` is also a substring
   of the quiz and combined names, so the exact-title tiebreak resolves it like `Simple_Pub_Sub`
 - assignment and quiz variable names:
 
