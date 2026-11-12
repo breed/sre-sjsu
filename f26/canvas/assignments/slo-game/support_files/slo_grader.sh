@@ -1,11 +1,12 @@
 #!/bin/sh
 # Autograder helper for the SLO Game homework. CodEval unzips this script,
-# slo_evaluator_test.go, and grader_main.go.txt at the submission's repo root
-# (CD .) and runs it there.
+# slo_evaluator_test.go, and grader_main.go.txt in the submission's
+# slo_evaluator/ directory (CD slo_evaluator) and runs it there.
 #
 #   sh slo_grader.sh build            find slo_evaluator.go and main.go, set up the two
 #                                     grading modules under .slo_grade/, and compile both
-#   sh slo_grader.sh TestName [flags] run one test function; prints PASS, or FAIL plus go test output
+#   sh slo_grader.sh TestName [flags] run one test function; prints PASS, or FAIL plus the expected
+#                                     and actual values, and exits 1 on failure (for a codeval TCMD)
 #
 # Two copies of the student's package are graded:
 #   .slo_grade/student/  the submission as written (slo_evaluator.go + main.go), used to
@@ -78,11 +79,17 @@ case "$1" in
       echo "the build step did not run"
       exit 1
     fi
+    # codeval TCMD shows this output as is and fails the test on a nonzero exit.
+    # go test's own framing (--- FAIL, file:line prefixes, the 8-space
+    # continuation indent, the trailing FAIL/ok lines) is stripped so the
+    # student sees just the expected and actual values.
     if out=$(cd "$GRADE_DIR/graded" && go test -count=1 -vet=off -timeout 150s "$@" -run "^${name}\$" . 2>&1); then
-      echo PASS
+      echo "$name: PASS"
     else
-      echo FAIL
-      echo "$out"
+      echo "$name: FAIL"
+      echo "$out" | sed -E \
+        -e '/^--- FAIL: /d' -e '/^FAIL$/d' -e '/^FAIL[[:space:]]/d' -e '/^ok[[:space:]]/d' -e '/^exit status /d' \
+        -e 's/^    [A-Za-z0-9_]+\.go:[0-9]+: //' -e 's/^        //'
       exit 1
     fi
     ;;

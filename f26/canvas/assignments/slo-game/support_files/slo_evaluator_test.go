@@ -1,11 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"math"
 	"os/exec"
 	"regexp"
+	"sort"
+	"strings"
 	"testing"
 	"time"
 )
@@ -233,20 +236,71 @@ func runProgram(t *testing.T, dir string, args ...string) []byte {
 	return out
 }
 
+// reportCheck is one thing the report must contain. re decides pass/fail;
+// want is what the line should look like, and find picks out the lines of
+// the program's output to show when re does not match.
 type reportCheck struct {
 	what string
+	want string
+	find string
 	re   string
+}
+
+// labelCheck checks a "Label : value" line of the report.
+func labelCheck(label, labelRe, value, valueRe string) reportCheck {
+	return reportCheck{label + " line", fmt.Sprintf("%-23s : %s", label, value), labelRe, labelRe + `\s*:\s*` + valueRe}
+}
+
+func breakdownCheck(endpoint string, minutes int) reportCheck {
+	ep := regexp.QuoteMeta(endpoint)
+	return reportCheck{endpoint + " breakdown line", fmt.Sprintf("  - %s: %d Bad Minutes (Reason: ...)", endpoint, minutes),
+		ep, fmt.Sprintf(`%s[^\n]*\b%d Bad Minutes`, ep, minutes)}
+}
+
+func policyCheck(status OperationalStatus) reportCheck {
+	return reportCheck{"policy decision", fmt.Sprintf("  >>> %s <<<", status),
+		`STATUS_|FREEZE_|>>>`, regexp.QuoteMeta(string(status))}
+}
+
+func reportChecks(target string, total, good, bad int, achieved string, allowed, remaining int, status OperationalStatus) []reportCheck {
+	return []reportCheck{
+		labelCheck("Target Composite SLO", `Target Composite SLO`, target, regexp.QuoteMeta(target)),
+		labelCheck("Total Windows Evaluated", `Total Windows Evaluated`, fmt.Sprint(total), fmt.Sprintf(`%d\b`, total)),
+		labelCheck("Good Windows (Passed)", `Good Windows \(Passed\)`, fmt.Sprint(good), fmt.Sprintf(`%d\b`, good)),
+		labelCheck("Bad Windows (Failed)", `Bad Windows \(Failed\)`, fmt.Sprint(bad), fmt.Sprintf(`%d\b`, bad)),
+		labelCheck("Achieved Composite SLO", `Achieved Composite SLO`, achieved, regexp.QuoteMeta(achieved)),
+		labelCheck("Allowed Bad Windows", `Allowed Bad Windows`, fmt.Sprint(allowed), fmt.Sprintf(`%d\b`, allowed)),
+		labelCheck("Remaining Error Budget", `Remaining Error Budget`, fmt.Sprintf("%d Bad Minutes", remaining), fmt.Sprintf(`%d\b`, remaining)),
+		policyCheck(status),
+	}
 }
 
 func checkReport(t *testing.T, out []byte, checks []reportCheck) {
 	t.Helper()
+	lines := strings.Split(strings.TrimRight(string(out), "\n"), "\n")
+	var b strings.Builder
+	failed := 0
 	for _, c := range checks {
-		if !regexp.MustCompile(c.re).Match(out) {
-			t.Errorf("the report is missing the %s (expected to match %q)", c.what, c.re)
+		if regexp.MustCompile(c.re).Match(out) {
+			continue
+		}
+		failed++
+		fmt.Fprintf(&b, "\nWRONG: %s\n  expected:\n    %s\n  your output:\n", c.what, c.want)
+		find := regexp.MustCompile(c.find)
+		found := false
+		for _, l := range lines {
+			if find.MatchString(l) {
+				fmt.Fprintf(&b, "    %s\n", l)
+				found = true
+			}
+		}
+		if !found {
+			b.WriteString("    (no such line)\n")
 		}
 	}
-	if t.Failed() {
-		t.Logf("program output was:\n%s", out)
+	if failed > 0 {
+		fmt.Fprintf(&b, "\nyour full report was:\n%s\n", bytes.TrimRight(out, "\n"))
+		t.Errorf("%d of %d report checks failed\n%s", failed, len(checks), b.String())
 	}
 }
 
@@ -254,18 +308,9 @@ func checkReport(t *testing.T, out []byte, checks []reportCheck) {
 // for the assignment's 1,000-window dataset at a 99.0% target.
 func TestMainReport(t *testing.T) {
 	out := runProgram(t, "../student")
-	checkReport(t, out, []reportCheck{
-		{"Target Composite SLO line", `Target Composite SLO\s*:\s*99\.00%`},
-		{"Total Windows Evaluated line", `Total Windows Evaluated\s*:\s*1000\b`},
-		{"Good Windows line", `Good Windows \(Passed\)\s*:\s*800\b`},
-		{"Bad Windows line", `Bad Windows \(Failed\)\s*:\s*200\b`},
-		{"Achieved Composite SLO line", `Achieved Composite SLO\s*:\s*80\.00%`},
-		{"Allowed Bad Windows line", `Allowed Bad Windows\s*:\s*10\b`},
-		{"Remaining Error Budget line", `Remaining Error Budget\s*:\s*-190\b`},
-		{"/api/syncData breakdown", `/api/syncData[^\n]*\b150 Bad Minutes`},
-		{"/api/createAccount breakdown", `/api/createAccount[^\n]*\b50 Bad Minutes`},
-		{"policy decision", `FREEZE_RELEASES: Error Budget Exhausted! Feature Freeze Engaged`},
-	})
+	checks := reportChecks("99.00%", 1000, 800, 200, "80.00%", 10, -190, StatusFreezeDeploys)
+	checks = append(checks, breakdownCheck("/api/syncData", 150), breakdownCheck("/api/createAccount", 50))
+	checkReport(t, out, checks)
 }
 
 // reportScenario describes what the grader's main.go (scenario NAME) must print.
@@ -284,18 +329,14 @@ type reportScenario struct {
 func checkScenario(t *testing.T, sc reportScenario) {
 	t.Helper()
 	out := runProgram(t, ".", sc.name)
-	checks := []reportCheck{
-		{"Target Composite SLO line", `Target Composite SLO\s*:\s*` + regexp.QuoteMeta(sc.target)},
-		{"Total Windows Evaluated line", fmt.Sprintf(`Total Windows Evaluated\s*:\s*%d\b`, sc.total)},
-		{"Good Windows line", fmt.Sprintf(`Good Windows \(Passed\)\s*:\s*%d\b`, sc.good)},
-		{"Bad Windows line", fmt.Sprintf(`Bad Windows \(Failed\)\s*:\s*%d\b`, sc.bad)},
-		{"Achieved Composite SLO line", `Achieved Composite SLO\s*:\s*` + regexp.QuoteMeta(sc.achieved)},
-		{"Allowed Bad Windows line", fmt.Sprintf(`Allowed Bad Windows\s*:\s*%d\b`, sc.allowed)},
-		{"Remaining Error Budget line", fmt.Sprintf(`Remaining Error Budget\s*:\s*%d\b`, sc.remaining)},
-		{"policy decision", regexp.QuoteMeta(string(sc.status))},
+	checks := reportChecks(sc.target, sc.total, sc.good, sc.bad, sc.achieved, sc.allowed, sc.remaining, sc.status)
+	endpoints := make([]string, 0, len(sc.breakdown))
+	for endpoint := range sc.breakdown {
+		endpoints = append(endpoints, endpoint)
 	}
-	for endpoint, minutes := range sc.breakdown {
-		checks = append(checks, reportCheck{endpoint + " breakdown", fmt.Sprintf(`%s[^\n]*\b%d Bad Minutes`, regexp.QuoteMeta(endpoint), minutes)})
+	sort.Strings(endpoints)
+	for _, endpoint := range endpoints {
+		checks = append(checks, breakdownCheck(endpoint, sc.breakdown[endpoint]))
 	}
 	checkReport(t, out, checks)
 }
