@@ -1,0 +1,35 @@
+Formal Postmortem Rubric (20 pts)
+* Summary, Context, and Glossary (2 pts): Opens with a short summary that states the impact and the root cause, and gives enough background and a glossary of the specialized terms it uses that a reader outside the cs30.app team can follow the document without the incident log.
+  - Full Marks (2 pts)
+  - Partial (1 pts)
+  - No Marks (0 pts)
+* Quantified Impact (3 pts): States who and what was affected and for how long using numbers (duration of the outage and of the incident, students and lab sessions affected, lab time lost, follow-on effects after service was restored). Numbers the log does not give are estimated with the basis for the estimate stated.
+  - Full Marks (3 pts)
+  - Partial (2 pts)
+  - Minimal (1 pts)
+  - No Marks (0 pts)
+* Root Causes and Trigger (4 pts): Distinguishes the trigger from the root causes, and carries the analysis past the first technical fault to the gaps in the system and process that let it reach users: why the automation failed, why nobody knew it was failing, and what made recovery slow. Each conclusion is tied to specific evidence in the log, including the difference between the two renewal runs.
+  - Full Marks (4 pts)
+  - Mostly Complete (3 pts)
+  - Partial (2 pts)
+  - Minimal (1 pts)
+  - No Marks (0 pts)
+* Detection, Timeline, and Recovery (3 pts): Explains how the problem was detected and why it was not detected earlier, gives a timeline of the key events with times from the first sign of trouble to the end of the incident, and states what actions restored service and how recovery was verified.
+  - Full Marks (3 pts)
+  - Partial (2 pts)
+  - Minimal (1 pts)
+  - No Marks (0 pts)
+* Lessons Learned (2 pts): Lists what went well, what went poorly, and where we got lucky, with items that are specific to this incident rather than generic advice.
+  - Full Marks (2 pts)
+  - Partial (1 pts)
+  - No Marks (0 pts)
+* Action Items (4 pts): Each action item starts with a verb, has a type (prevent, mitigate, detect, repair, investigate), a priority, exactly one owner, and a verifiable end state. Priorities are differentiated. The set includes preventive and detection items rather than only mitigation, favors changes to systems and automation over relying on human behavior, and follows from the stated root causes.
+  - Full Marks (4 pts)
+  - Mostly Complete (3 pts)
+  - Partial (2 pts)
+  - Minimal (1 pts)
+  - No Marks (0 pts)
+* Blamelessness, Tone, and Conciseness (2 pts): Focuses on what went wrong rather than who did it, refers to people by role, uses factual language without animated or judgmental wording, and summarizes the logs instead of pasting them.
+  - Full Marks (2 pts)
+  - Partial (1 pts)
+  - No Marks (0 pts)
