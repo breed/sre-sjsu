@@ -8,12 +8,14 @@ no per-section variants.
 exams are named `exam-N.md` where N is the midterm number, with its key in `keys/exam-N.md`. a
 second version of the same midterm --- different questions from the same study guides, no
 overlap with the first version or its spares --- is `exam-Nb.md` with `exam: Nb` in its YAML
-block and its key in `keys/exam-Nb.md`.
+block and its key in `keys/exam-Nb.md`. the final is `exam-final.md` with `exam: final` and
+`name: Final` in its YAML block and its key in `keys/exam-final.md`.
 
 | exam | date          | covers  |
 |------|---------------|---------|
 | 1    | Mon, Sep 28   | weeks 1--6 |
 | 2    | Wed, Oct 28   | weeks 7--10 |
+| final| Tue, Dec 15   | weeks 11-15 |
 
 # content
 
@@ -32,6 +34,8 @@ block and its key in `keys/exam-Nb.md`.
   from the copy that goes to the students.
 - every question has an answer in `keys/exam-N.md`: a reference answer, a "needs" line listing what
   the two points require, and what earns 1 or 0. group the key by week so it matches the exam order.
+- the final has two questions derived from the first midterm and two questions derived from the send midterm.
+  the questions should not be exactly the same, but if the student knows how to answer the midterm question they should be able to answer the final question
 
 # format
 
@@ -41,7 +45,8 @@ the source is pandoc markdown and `make` renders every `exam-*.md` to a PDF next
 - the file starts with a YAML block giving `exam:`; the template prints it in the header on every
   page ("CMPE 189 Midterm 1 (100 points)" on the front, "CMPE 189 Midterm 1" after that). an
   optional `section:` is appended as a variant ("CMPE 189 Midterm 1-03") if per-section variants
-  are ever needed. the boxed instructions, header, and the ID/signature footer live in
+  are ever needed. an optional `name:` replaces "Midterm N" in the header (the final sets
+  `name: Final` and prints "CMPE 189 Final"). the boxed instructions, header, and the ID/signature footer live in
   `exam.latex`, not in the exam.
 - questions are one ordered list: `1. (50 points) ...`, `2. (2 points) ...`. the spares continue
   the numbering after the heading.
