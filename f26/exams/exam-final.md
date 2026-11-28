@@ -11,7 +11,7 @@ name: Final
 
    \vspace{0.4in}
 
-3. (2 points) A client sends an RPC that charges a customer's credit card, the RPC times out, and the client sends it again. What can go wrong, and what property of the operation prevents it?
+3. (2 points) A client sends an RPC that charges a customer's credit card, the RPC times out, and the client sends it again. What can go wrong, and what property could an operation have that would prevent it?
 
 4. (2 points) A request passes through three layers on its way to the database, and each layer makes up to five attempts (one call plus four retries) before giving up. How many database attempts can one user action produce, and how many would it be if only the top layer retried? Show your work.
 
@@ -21,7 +21,7 @@ name: Final
 
    \vspace{0.3in}
 
-6. (2 points) A product manager wants to raise a service's SLO from 99.99% to 99.999%. What does the chapter say happens to the cost, and to the benefit users see, with each extra nine?
+6. (2 points) A product manager wants to raise a service's SLO from 99.99% to 99.999%. This is a consumer facing web application. Why is it possible the consumer would see very little benefit from the increased SLO?
 
 7. (2 points) A service has a 99.5% availability SLO over a four-week window and receives 2 million requests in that window. How many failed requests does its error budget allow, and what fraction of the budget does an outage that fails 2,500 requests use up? Show your work.
 
@@ -43,15 +43,11 @@ name: Final
 
 14. (2 points) Monitoring data comes mostly as metrics and as logs. Which of the two do alerts typically use, which is typically used to find a root cause, and what property makes each one the right choice?
 
-15. (2 points) An engineer declares an incident and becomes Incident Commander, and so far nobody has been named Operations Lead or Communications Lead. Who is responsible for those two jobs right now, and what is the Communications Lead's job?
+15. (2 points) An engineer declares an incident and becomes Incident Commander, and so far nobody has been named Operations Lead or Communications Lead. Who is responsible for those two jobs right now?
 
 16. (2 points) Errors spike twenty minutes after a new release starts rolling out, and nobody knows yet whether the release is the cause. What should the responders do first, and why is it right to do it before the root cause is understood?
 
-17. (2 points) In the Google Home outage, the team worked the problem for days through the bug tracker without declaring an incident. Give one thing that declaring an incident early would have ensured.
-
 18. (2 points) PagerDuty runs Failure Friday, and Google runs DiRT and Wheel of Misfortune. What is the purpose of exercises like these?
-
-19. (2 points) An SRE team is first brought in after a service has launched, and it finds a single point of failure built into the architecture. Why does the chapter argue that SRE should have been involved during the design phase?
 
 20. (2 points) A developer team hands its service to SRE at general availability and stops doing any operational work. What do the developers lose, and what simple arrangement does the chapter suggest to avoid it?
 
@@ -71,13 +67,11 @@ name: Final
 
 # Spare questions
 
-27. (2 points) A developer removes a field from a protocol buffers message and later gives its tag number to a new field of a different type. What goes wrong when data written before the change is read?
+27. (2 points) A developer removes a field from a protocol buffers message and later gives its tag number to a new field of a different type. What can go wrong reading previously written files?
 
 28. (2 points) A canary receives 10% of a service's traffic and 30% of the canary's requests fail, while the rest of the service has no errors. What error rate does the service see overall? Show your work.
 
     \vspace{0.4in}
-
-29. (2 points) Evernote's SLO calculation counted its published maintenance windows as downtime. Why?
 
 30. (2 points) A black-box prober reports that every one of its probes succeeds. Give one kind of problem that white-box monitoring could still be showing you.
 
