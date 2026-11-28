@@ -53,7 +53,7 @@ name: Final
 
 19. (2 points) A developer team hands its service to SRE at general availability and stops doing any operational work. What do the developers lose, and what simple arrangement does the chapter suggest to avoid it?
 
-20. (2 points) While a service is being deprecated the old system needs less work, yet the chapter says SRE staffing may have to go up rather than down. Why?
+20. (2 points) An on-call engineer gets woken up at 3AM to fix a problem and runs commonly used command to remove a problematic server from the database, unfortunately, he specified the `-x` (remove everything except the specified servers) rather than `-v` (verbose) flag and removed every server except that one. Both flags are commonly used. What do you propose as a practical way to make this mistake less likely in the future?
 
 21. (2 points) A service has met its SLO easily for three quarters and has most of its error budget left, and the SREs propose spending the next quarter on further reliability work. What does the chapter recommend doing with the spare error budget instead?
 
