@@ -28,7 +28,7 @@ is 0.
 
 A timeout does not tell the client whether the server did the work: the first request may have
 run to completion with only the response lost, so the retry charges the card a second time. The
-operation has to be idempotent --- doing it twice has the same effect as doing it once --- for
+operation should be idempotent --- doing it twice has the same effect as doing it once --- for
 example by sending a unique request ID (idempotency key) that the server checks before charging.
 
 needs: the first attempt may already have been executed, so the retry repeats it (double charge)
@@ -57,14 +57,17 @@ replicas with a quorum of 4). 6 replicas with a quorum of 3 is 0, as is 4 replic
 
 ## Week 11 --- implementing SLOs
 
-**Q6. the cost and benefit of an extra nine**
+**Q6. why the consumer sees little benefit from an extra nine**
 
-Each extra nine costs more than the one before it, while the benefit to users shrinks toward
-zero: the chain of systems between the user and the service (their ISP, Wi-Fi, device) is already
-less reliable than that, so they cannot tell the difference.
+The consumer reaches the service through a chain of systems --- their device, home Wi-Fi, ISP or
+mobile network --- that is much less reliable than 99.99%, so failures in that chain dominate
+what they experience and the improvement in the service is lost among them. (The two targets
+differ by well under an hour of downtime a year.)
 
-needs: the cost keeps rising **and** the user-visible benefit approaches zero. Either half alone
-is 1. "More reliable is always better" is 0. The reason users do not notice is not required.
+needs: something between the consumer and the service (device, Wi-Fi, ISP, mobile network) is
+less reliable than the service already is, so the extra nine is not noticeable. "Users cannot
+tell the difference" or "it is only a few minutes a year" with no mention of the path to the
+service is 1. "It costs more" is 0 --- true, but it is not why the benefit is small.
 
 **Q7. error budget (calculate)**
 
@@ -154,17 +157,24 @@ reversed is 0.
 
 ## Week 13 --- incident response
 
-**Q15. undelegated roles and the Communications Lead**
+**Q15. the three Cs**
 
-The Incident Commander holds every role that has not been delegated, so the IC is doing both
-jobs. The Communications Lead is the public face of the response: they send periodic updates to
-the responders and stakeholders (and customers) and handle inquiries about the incident.
+Any two of: coordinate the response effort; communicate among the responders, within the
+organization, and to the outside world; maintain control over the incident response. The single
+words --- coordination, communication, control --- are enough.
 
-needs: the IC holds the roles nobody else has been given **and** the CL keeps people informed
-with regular updates. Either half alone is 1. Describing the Operations Lead's job (applying
-tools to mitigate) for the CL is 0 for the second half.
+needs: two of the three. One is 1. "Command" is acceptable for control; "calm" or "clarity" is
+not one of the three and does not count.
 
-**Q16. mitigate before root cause**
+**Q16. undelegated roles**
+
+The Incident Commander: by default the IC holds every role that has not been delegated, so the
+engineer who declared the incident is doing both jobs until they hand them to someone.
+
+needs: the Incident Commander (or "the engineer who declared it"). "The on-call" with nothing
+tying it to the IC role is 1. "Nobody until they are assigned" or "the manager" is 0.
+
+**Q17. mitigate before root cause**
 
 Roll the release back. It is a generic mitigation: an action that stops the impact without
 anyone having to understand the cause first. Users do not care whether you know what went
@@ -173,17 +183,6 @@ wrong; they want the errors to stop, and the root cause can be worked out once t
 needs: roll back (or otherwise mitigate, for example drain the affected traffic) **and** that
 ending the user impact comes first while root-causing can wait. "Mitigate" with no action and no
 reason, or a rollback with no reason, is 1. "Find the root cause" or "debug the release" is 0.
-
-**Q17. declaring an incident early**
-
-Any one of: miscommunication between the teams involved (the client and server developers) is
-prevented; the root cause is identified and the incident resolved sooner; the relevant teams are
-looped in earlier, which makes external communication faster and smoother. Also accept that
-someone is clearly in command with defined roles, since that is what declaring an incident sets
-up.
-
-needs: one of those outcomes. "It would be more organized" or "it would be taken seriously"
-with nothing specific is 1.
 
 **Q18. why run drills**
 
@@ -198,17 +197,7 @@ backups" is 0.
 
 ## Week 14 --- SRE engagement model
 
-**Q19. engage at design time**
-
-Architectural mistakes get harder and more expensive to fix the later they are found: at design
-time removing a single point of failure is a change to a document, while after launch it means a
-costly redesign of a system that is already serving real users and growing.
-
-needs: the cost of fixing an architectural flaw rises as the service moves through its life, so
-early involvement avoids a redesign. "SREs know about reliability" with no argument about cost
-over time is 1.
-
-**Q20. developers keep a share of operations**
+**Q19. developers keep a share of operations**
 
 They lose perspective on how the service behaves in production and how much operational load it
 creates, so fixing what makes it hard to run stops being a priority. The chapter suggests the
@@ -218,6 +207,15 @@ permanently keeping one developer in the on-call rotation.
 needs: losing touch with the service's operational behavior or load **and** a developer in the
 on-call rotation (or the developers keeping a small share of the operational work). Either half
 alone is 1.
+
+**Q20. staffing during deprecation**
+
+SRE is in effect supporting two full systems at once: it runs the old one mostly without help
+from the developers while also supporting the migration to, and the operation of, its
+replacement.
+
+needs: two systems to support at the same time (the old one plus the transition or the new one).
+"Migrations are a lot of work" with no mention of running both is 1.
 
 **Q21. spare error budget**
 
@@ -281,9 +279,9 @@ with nothing more specific.
 
 **Q27. reusing a protobuf tag number** --- from midterm 1 Q15
 
-The encoded bytes identify a field only by its tag number, so old data (or a message from a
-client that has not been updated) still carrying the removed field is decoded as the new field,
-and its bytes are misread as a value of the wrong type and meaning. That is why a retired tag
+The encoded bytes identify a field only by its tag number, so a previously written file that
+still carries the removed field is decoded as the new field, and its bytes are misread as a
+value of the wrong type and meaning (or fail to parse at all). That is why a retired tag
 number is never used again.
 
 needs: old data with that tag is interpreted as the new field **and** the reason: the bytes carry
@@ -296,14 +294,15 @@ The canary's failures are 30% of 10% of the traffic: 0.10 x 0.30 = **3%** of all
 needs: 3% with the work shown. The right setup with an arithmetic slip is 1. Answering 30%
 (the canary's own rate) or 33% (30 / 90) is 0.
 
-**Q29. Evernote and maintenance windows** --- week 11
+**Q29. a 28-day window** --- week 11
 
-Evernote could not assume that its hundreds of millions of users knew about the published
-maintenance windows; a user who does not know experiences the window as unexplained downtime, and
-the SLO is supposed to measure what users experience.
+Twenty-eight days is a whole number of weeks, so every window holds exactly four weekends. A
+30-day window holds four in some periods and five in others, and if weekend traffic differs from
+weekday traffic the SLI moves for reasons that have nothing to do with reliability.
 
-needs: users experience maintenance as downtime, whether or not it was announced. "To be
-conservative" or "to make the SLO harder" with no mention of the user is 1.
+needs: a whole number of weeks always contains the same number of weekends (the same mix of
+weekday and weekend traffic). "It lines up with weeks" with nothing about what varies is 1.
+"Shorter windows react faster" is 0.
 
 **Q30. what white-box monitoring adds** --- week 12
 
@@ -313,21 +312,23 @@ by retries; a problem on a path or for a set of users that the prober does not e
 
 needs: one of those. "More detail" with no kind of problem named is 1.
 
-**Q31. the three Cs** --- week 13
+**Q31. calling off the response** --- week 13
 
-Any two of: coordinate the response effort; communicate among the responders, within the
-organization, and to the outside world; maintain control over the incident response.
+They will assume the incident is still going on --- just as they assume nothing is being done
+when an incident is never acknowledged. Keeping the audience informed with regular status
+updates throughout the incident, including one that says it is over, prevents it.
 
-needs: two of the three. One is 1.
+needs: people assume the incident is ongoing **and** regular status updates (or an explicit
+all-clear). Either half alone is 1.
 
-**Q32. staffing during deprecation** --- week 14
+**Q32. an SLO before general availability** --- week 14
 
-SRE is in effect supporting two full systems at once: it runs the old one mostly without help
-from the developers while also supporting the migration to, and the operation of, its
-replacement.
+Either of: the teams get an objective measure of how reliable the service is, which is what
+engineering work gets prioritized against once it launches; the product team still has the
+option of withdrawing (or delaying) a product that cannot meet its reliability target.
 
-needs: two systems to support at the same time (the old one plus the transition or the new one).
-"Migrations are a lot of work" with no mention of running both is 1.
+needs: one of the two. "SLOs are important" or "so there is an error budget" with nothing about
+measuring reliability or the launch decision is 1.
 
 **Q33. correlation is not causation** --- week 15
 

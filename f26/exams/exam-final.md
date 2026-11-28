@@ -43,13 +43,17 @@ name: Final
 
 14. (2 points) Monitoring data comes mostly as metrics and as logs. Which of the two do alerts typically use, which is typically used to find a root cause, and what property makes each one the right choice?
 
-15. (2 points) An engineer declares an incident and becomes Incident Commander, and so far nobody has been named Operations Lead or Communications Lead. Who is responsible for those two jobs right now?
+15. (2 points) Incident response usually goes wrong in one of the "three Cs" of incident management. Name two of them.
 
-16. (2 points) Errors spike twenty minutes after a new release starts rolling out, and nobody knows yet whether the release is the cause. What should the responders do first, and why is it right to do it before the root cause is understood?
+16. (2 points) An engineer declares an incident and becomes Incident Commander, and so far nobody has been named Operations Lead or Communications Lead. Who is responsible for those two jobs right now?
+
+17. (2 points) Errors spike twenty minutes after a new release starts rolling out, and nobody knows yet whether the release is the cause. What should the responders do first, and why is it right to do it before the root cause is understood?
 
 18. (2 points) PagerDuty runs Failure Friday, and Google runs DiRT and Wheel of Misfortune. What is the purpose of exercises like these?
 
-20. (2 points) A developer team hands its service to SRE at general availability and stops doing any operational work. What do the developers lose, and what simple arrangement does the chapter suggest to avoid it?
+19. (2 points) A developer team hands its service to SRE at general availability and stops doing any operational work. What do the developers lose, and what simple arrangement does the chapter suggest to avoid it?
+
+20. (2 points) While a service is being deprecated the old system needs less work, yet the chapter says SRE staffing may have to go up rather than down. Why?
 
 21. (2 points) A service has met its SLO easily for three quarters and has most of its error budget left, and the SREs propose spending the next quarter on further reliability work. What does the chapter recommend doing with the spare error budget instead?
 
@@ -73,10 +77,12 @@ name: Final
 
     \vspace{0.4in}
 
+29. (2 points) A team measures its SLO over a rolling 30-day window. Why would a 28-day window be a better choice?
+
 30. (2 points) A black-box prober reports that every one of its probes succeeds. Give one kind of problem that white-box monitoring could still be showing you.
 
-31. (2 points) Incident response usually goes wrong in one of the "three Cs" of incident management. Name two of them.
+31. (2 points) An outage has been fixed, but nobody announces that the incident is over. What will people outside the response team assume, and what practice during an incident prevents it?
 
-32. (2 points) While a service is being deprecated the old system needs less work, yet the chapter says SRE staffing may have to go up rather than down. Why?
+32. (2 points) A service is about to move from limited availability to general availability and has no SLO yet. Give one reason to define the SLO before the launch rather than after it.
 
 33. (2 points) After a new release, a team notices that the servers with the highest error rates also have the highest memory use. Give two reasons this does not show that the high memory use is causing the errors.
