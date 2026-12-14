@@ -21,7 +21,7 @@ name: Final
 
    \vspace{0.3in}
 
-6. (2 points) A product manager wants to raise a service's SLO from 99.99% to 99.999%. This is a consumer facing web application. Will increasing the SLO from 4 to 5 9s provide a good return on investment?
+6. (2 points) A product manager wants to raise a service's SLO from 99.99% to 99.999%. This is a consumer facing web application. Will increasing the SLO from four nines to five nines provide a good return on investment? Explain why or why not.
 
 7. (2 points) A service has a 99.5% availability SLO over a four-week window and receives 2 million requests in that window. How many failed requests does its error budget allow, and what fraction of the budget does an outage that fails 2,500 requests use up? Show your work.
 
@@ -53,7 +53,7 @@ name: Final
 
 19. (2 points) A developer team hands its service to SRE at general availability and stops doing any operational work. What do the developers lose, and what simple arrangement does the chapter suggest to avoid it?
 
-20. (2 points) An on-call engineer gets woken up at 3AM to fix a problem and runs a commonly used command to remove a problematic server from the database, unfortunately, he specified the `-x` (remove everything except the specified servers) rather than `-v` (verbose) flag and removed every server except that one. Both flags are commonly used. What do you propose as a practical way to make this mistake less likely in the future?
+20. (2 points) An on-call engineer gets woken up at 3AM to fix a problem and runs a commonly used command to remove a problematic server from the database. Unfortunately, he specified the `-x` (remove everything except the specified servers) rather than `-v` (verbose) flag and removed every server except that one. Both flags are commonly used. What do you propose as a practical way to make this mistake less likely in the future?
 
 21. (2 points) A service has met its SLO easily for three quarters and has most of its error budget left, and the SREs propose spending the next quarter on further reliability work. What does the chapter recommend doing with the spare error budget instead?
 
@@ -69,6 +69,6 @@ name: Final
 
 26. (2 points) A service is about to move from limited availability to general availability and has no SLO yet. Give one reason to define the SLO before the launch rather than after it.
 
-28. (2 bonus points) A canary receives 10% of a service's traffic and 30% of the canary's requests fail, while the rest of the service has no errors. What error rate does the service see overall? Show your work.
+27. (2 bonus points) A canary receives 10% of a service's traffic and 30% of the canary's requests fail, while the rest of the service has no errors. What error rate does the service see overall? Show your work.
 
     \vspace{0.4in}

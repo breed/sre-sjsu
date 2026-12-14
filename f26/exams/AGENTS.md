@@ -15,7 +15,7 @@ block and its key in `keys/exam-Nb.md`. the final is `exam-final.md` with `exam:
 |------|---------------|---------|
 | 1    | Mon, Sep 28   | weeks 1--6 |
 | 2    | Wed, Oct 28   | weeks 7--10 |
-| final| Tue, Dec 15   | weeks 11-15 |
+| final| Mon, Dec 14   | weeks 11-15 |
 
 # content
 

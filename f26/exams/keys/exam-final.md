@@ -2,7 +2,8 @@
 
 Q1 (50 points): minimum grade, no response needed.
 
-Q2--Q26 are 2 points each. Grade each one 2 / 1 / 0:
+Q2--Q26 are 2 points each, and Q27 is a bonus question worth 2 more, so the exam is out of 100
+with 102 possible. Grade each one 2 / 1 / 0:
 
 - **2** --- every element under "needs" is there, in any wording
 - **1** --- one of two required elements is missing, or the right idea stated so loosely that it could describe something else
@@ -10,9 +11,10 @@ Q2--Q26 are 2 points each. Grade each one 2 / 1 / 0:
 
 The key runs in exam order: two questions derived from midterm 1 (Q2--Q3), two derived from
 midterm 2 (Q4--Q5), then week 11 (Q6--Q10), week 12 (Q11--Q14), week 13 (Q15--Q18), week 14
-(Q19--Q22), and week 15 (Q23--Q26). Q20 sits in the week 14 block but is a postmortem culture
-question (Workbook ch. 10, the reading for the formal postmortem assignment). The spares
-(Q27--Q33) follow in the same order.
+(Q19--Q22), and week 15 (Q23--Q25). Q20 sits in the week 14 block but is a postmortem culture
+question (Workbook ch. 10, the reading for the formal postmortem assignment). Q26 is one more
+week 14 question that sits after the week 15 block, and the bonus (Q27) is derived from
+midterm 2.
 
 ## From midterm 1
 
@@ -59,17 +61,20 @@ replicas with a quorum of 4). 6 replicas with a quorum of 3 is 0, as is 4 replic
 
 ## Week 11 --- implementing SLOs
 
-**Q6. why the consumer sees little benefit from an extra nine**
+**Q6. the return on a fifth nine**
 
-The consumer reaches the service through a chain of systems --- their device, home Wi-Fi, ISP or
-mobile network --- that is much less reliable than 99.99%, so failures in that chain dominate
-what they experience and the improvement in the service is lost among them. (The two targets
-differ by well under an hour of downtime a year.)
+No. Each extra nine comes at an increased cost, while the consumer reaches the service through a
+chain of systems --- their device, home Wi-Fi, ISP or mobile network --- that is much less
+reliable than 99.99%, so failures in that chain dominate what they experience and the marginal
+utility of the fifth nine is close to zero. (The two targets differ by well under an hour of
+downtime a year.)
 
-needs: something between the consumer and the service (device, Wi-Fi, ISP, mobile network) is
-less reliable than the service already is, so the extra nine is not noticeable. "Users cannot
-tell the difference" or "it is only a few minutes a year" with no mention of the path to the
-service is 1. "It costs more" is 0 --- true, but it is not why the benefit is small.
+needs: **no**, with either the reason the return is small (something between the consumer and
+the service --- device, Wi-Fi, ISP, mobile network --- is less reliable than the service already
+is, so the extra nine goes unnoticed) or both sides of the trade (each nine costs much more
+**and** the consumer barely notices it). One side alone with no mention of the path to the
+service --- "it costs more", "users cannot tell the difference", "it is only a few minutes a
+year" --- is 1. "Yes", or "no" with no reason, is 0.
 
 **Q7. error budget (calculate)**
 
@@ -273,64 +278,9 @@ until one component is left.
 needs: 6 (accept 5--7) **and** the halving step. Either half alone is 1. "32" is 0 for the
 first half --- that is one halving, not the search.
 
-**Q26. negative results**
+## Week 14 --- SRE engagement model (continued)
 
-A negative result is conclusive: it says something certain about the design space or about a
-system's limits. Written down, it saves the next team from running the same experiment --- they
-can decide quickly whether the limit matters to them or whether the problem has since been
-fixed --- and the tools built for the experiment carry over.
-
-needs: the result is real, conclusive information **and** it saves others from repeating the
-work or informs their decisions. Either half alone is 1, as is "so we learn from our mistakes"
-with nothing more specific.
-
-## Spare questions
-
-**Q27. reusing a protobuf tag number** --- from midterm 1 Q15
-
-The encoded bytes identify a field only by its tag number, so a previously written file that
-still carries the removed field is decoded as the new field, and its bytes are misread as a
-value of the wrong type and meaning (or fail to parse at all). That is why a retired tag
-number is never used again.
-
-needs: old data with that tag is interpreted as the new field **and** the reason: the bytes carry
-tag numbers, not names. Either half alone is 1.
-
-**Q28. canary error rate, worked backward (calculate)** --- from midterm 2 Q22
-
-The canary's failures are 30% of 10% of the traffic: 0.10 x 0.30 = **3%** of all requests.
-
-needs: 3% with the work shown. The right setup with an arithmetic slip is 1. Answering 30%
-(the canary's own rate) or 33% (30 / 90) is 0.
-
-**Q29. a 28-day window** --- week 11
-
-Twenty-eight days is a whole number of weeks, so every window holds exactly four weekends. A
-30-day window holds four in some periods and five in others, and if weekend traffic differs from
-weekday traffic the SLI moves for reasons that have nothing to do with reliability.
-
-needs: a whole number of weeks always contains the same number of weekends (the same mix of
-weekday and weekend traffic). "It lines up with weeks" with nothing about what varies is 1.
-"Shorter windows react faster" is 0.
-
-**Q30. what white-box monitoring adds** --- week 12
-
-Any one of: an imminent problem that has not hurt anyone yet (a disk that will be full in four
-hours, a service close to saturation, redundancy down to N + 0); failures that are being masked
-by retries; a problem on a path or for a set of users that the prober does not exercise.
-
-needs: one of those. "More detail" with no kind of problem named is 1.
-
-**Q31. calling off the response** --- week 13
-
-They will assume the incident is still going on --- just as they assume nothing is being done
-when an incident is never acknowledged. Keeping the audience informed with regular status
-updates throughout the incident, including one that says it is over, prevents it.
-
-needs: people assume the incident is ongoing **and** regular status updates (or an explicit
-all-clear). Either half alone is 1.
-
-**Q32. an SLO before general availability** --- week 14
+**Q26. an SLO before general availability**
 
 Either of: the teams get an objective measure of how reliable the service is, which is what
 engineering work gets prioritized against once it launches; the product team still has the
@@ -339,11 +289,11 @@ option of withdrawing (or delaying) a product that cannot meet its reliability t
 needs: one of the two. "SLOs are important" or "so there is an error budget" with nothing about
 measuring reliability or the launch decision is 1.
 
-**Q33. correlation is not causation** --- week 15
+## Bonus
 
-Any two of: both could be effects of a shared cause (the release itself, or a shift in traffic
-toward those servers); the correlation could be a coincidence, which becomes inevitable as the
-number of metrics grows; the causation could run the other way, with the errors driving the
-memory use.
+**Q27. canary error rate, worked backward (calculate)** --- from midterm 2 Q22
 
-needs: two of the three. One is 1.
+The canary's failures are 30% of 10% of the traffic: 0.10 x 0.30 = **3%** of all requests.
+
+needs: 3% with the work shown. The right setup with an arithmetic slip is 1. Answering 30%
+(the canary's own rate) or 33% (30 / 90) is 0.
