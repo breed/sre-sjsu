@@ -10,7 +10,9 @@ Q2--Q26 are 2 points each. Grade each one 2 / 1 / 0:
 
 The key runs in exam order: two questions derived from midterm 1 (Q2--Q3), two derived from
 midterm 2 (Q4--Q5), then week 11 (Q6--Q10), week 12 (Q11--Q14), week 13 (Q15--Q18), week 14
-(Q19--Q22), and week 15 (Q23--Q26). The spares (Q27--Q33) follow in the same order.
+(Q19--Q22), and week 15 (Q23--Q26). Q20 sits in the week 14 block but is a postmortem culture
+question (Workbook ch. 10, the reading for the formal postmortem assignment). The spares
+(Q27--Q33) follow in the same order.
 
 ## From midterm 1
 
@@ -208,14 +210,21 @@ needs: losing touch with the service's operational behavior or load **and** a de
 on-call rotation (or the developers keeping a small share of the operational work). Either half
 alone is 1.
 
-**Q20. staffing during deprecation**
+**Q20. a blameless fix for a mistyped flag** --- postmortem culture (Workbook ch. 10)
 
-SRE is in effect supporting two full systems at once: it runs the old one mostly without help
-from the developers while also supporting the migration to, and the operation of, its
-replacement.
+Change the tool, not the engineer: trying to change human behavior is less reliable than changing
+the system, and a tired person at 3 AM will make the same slip again. Any one practical change
+that makes the destructive option hard to hit by accident or limits what it can do: give it a
+long, explicit name (`--remove-all-except`) instead of a one-letter flag that sits next to a
+harmless one; make the command show what it is about to remove and ask for confirmation (or
+default to a dry run) when it would remove more than the servers named; add a sanity check or
+rate limit that refuses to remove most of the fleet in one command.
 
-needs: two systems to support at the same time (the old one plus the transition or the new one).
-"Migrations are a lot of work" with no mention of running both is 1.
+needs: a concrete change to the tool or automation that prevents the slip or limits its damage.
+A measure that still depends on a person catching the mistake in the moment --- a warning in the
+documentation, a checklist, a second person reviewing the command --- is 1. "Train the engineer
+to be more careful", "discipline the engineer", or "do not use `-x`" is 0: it blames or tries to
+fix the person and leaves the trap in place.
 
 **Q21. spare error budget**
 
