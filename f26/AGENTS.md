@@ -155,3 +155,8 @@ grading runs on the `office` host (ssh alias) every 5 minutes from cron. the `au
 - `~/.config/codeval.ini` on office maps the canvas course name with the colon removed to the github repo prefix: `FA26 CMPE-189 Sec 03 - Spcl Topics in CmpE=git@github.com:SJSU-Reed/fa26-cmpe-189-assignments`. student repos are `PREFIX-First-Last.git`; check the names with `gh repo list SJSU-Reed` before trusting a prefix
 - cron line: `*/5 * * * * cd /home/bcr33d/autograder/189 && /home/bcr33d/git/CodEval/test_submissions.sh "CMPE-189 Sec 03" >> /var/tmp/189.log 2>&1`
 - the cron cycle skips submissions that already have a codeval comment. to regrade one, run in a scratch directory on office: `assignment-codeval download-submissions "CMPE-189 Sec 03" "ASSIGNMENT" --repo-from-name --include-commented --for-name "Student Name"`, then `assignment-codeval github-setup-repo submissions`, `assignment-codeval evaluate-submissions`, and `assignment-codeval upload-submission-comments submissions`. the container writes as root, so remove leftovers with `docker run --rm -v DIR:/x autograder-java rm -rf /x/submissions`
+
+## postmortem
+
+at the end of the course create a postmortem --- POSTMORTEM.md --- using the SRE postmortem template.
+initialize with all the information available and any trends or problems noticed.

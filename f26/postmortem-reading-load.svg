@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Required reading and drops by course week</title>
+<desc id="d">Required reading was 54, 110 and 120 book pages in weeks 1 to 3 and 11 to 43 pages a week afterward. 1, 7 and 3 students dropped in weeks 1 to 3 and none afterward. The reading was cut on September 1, between weeks 3 and 4.</desc>
+<rect width="760" height="430" fill="#ffffff"/>
+<text x="64" y="24" font-size="15" font-weight="600" fill="#191919">Required reading and drops by course week</text>
+<text x="64" y="48" font-size="12" fill="#666666">Required reading, book pages per week</text>
+<line x1="64" x2="736" y1="236.0" y2="236.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="240.0" font-size="11" text-anchor="end" fill="#666666">0</text>
+<line x1="64" x2="736" y1="178.7" y2="178.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="182.7" font-size="11" text-anchor="end" fill="#666666">50</text>
+<line x1="64" x2="736" y1="121.3" y2="121.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="125.3" font-size="11" text-anchor="end" fill="#666666">100</text>
+<line x1="64" x2="736" y1="64.0" y2="64.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="68.0" font-size="11" text-anchor="end" fill="#666666">150</text>
+<path d="M74.4,236.0 V178.1 Q74.4,174.1 78.4,174.1 H94.4 Q98.4,174.1 98.4,178.1 V236.0 Z" fill="#257de0"/>
+<text x="86.4" y="168.1" font-size="11" text-anchor="middle" fill="#191919">54</text>
+<path d="M119.2,236.0 V113.9 Q119.2,109.9 123.2,109.9 H139.2 Q143.2,109.9 143.2,113.9 V236.0 Z" fill="#257de0"/>
+<text x="131.2" y="103.9" font-size="11" text-anchor="middle" fill="#191919">110</text>
+<path d="M164.0,236.0 V102.4 Q164.0,98.4 168.0,98.4 H184.0 Q188.0,98.4 188.0,102.4 V236.0 Z" fill="#257de0"/>
+<text x="176.0" y="92.4" font-size="11" text-anchor="middle" fill="#191919">120</text>
+<path d="M208.8,236.0 V227.4 Q208.8,223.4 212.8,223.4 H228.8 Q232.8,223.4 232.8,227.4 V236.0 Z" fill="#257de0"/>
+<path d="M253.6,236.0 V214.8 Q253.6,210.8 257.6,210.8 H273.6 Q277.6,210.8 277.6,214.8 V236.0 Z" fill="#257de0"/>
+<path d="M298.4,236.0 V227.4 Q298.4,223.4 302.4,223.4 H318.4 Q322.4,223.4 322.4,227.4 V236.0 Z" fill="#257de0"/>
+<path d="M343.2,236.0 V209.0 Q343.2,205.0 347.2,205.0 H363.2 Q367.2,205.0 367.2,209.0 V236.0 Z" fill="#257de0"/>
+<path d="M388.0,236.0 V206.7 Q388.0,202.7 392.0,202.7 H408.0 Q412.0,202.7 412.0,206.7 V236.0 Z" fill="#257de0"/>
+<path d="M432.8,236.0 V223.9 Q432.8,219.9 436.8,219.9 H452.8 Q456.8,219.9 456.8,223.9 V236.0 Z" fill="#257de0"/>
+<path d="M477.6,236.0 V219.4 Q477.6,215.4 481.6,215.4 H497.6 Q501.6,215.4 501.6,219.4 V236.0 Z" fill="#257de0"/>
+<path d="M522.4,236.0 V190.7 Q522.4,186.7 526.4,186.7 H542.4 Q546.4,186.7 546.4,190.7 V236.0 Z" fill="#257de0"/>
+<text x="534.4" y="180.7" font-size="11" text-anchor="middle" fill="#191919">43</text>
+<path d="M567.2,236.0 V207.9 Q567.2,203.9 571.2,203.9 H587.2 Q591.2,203.9 591.2,207.9 V236.0 Z" fill="#257de0"/>
+<path d="M612.0,236.0 V214.8 Q612.0,210.8 616.0,210.8 H632.0 Q636.0,210.8 636.0,214.8 V236.0 Z" fill="#257de0"/>
+<path d="M656.8,236.0 V218.2 Q656.8,214.2 660.8,214.2 H676.8 Q680.8,214.2 680.8,218.2 V236.0 Z" fill="#257de0"/>
+<path d="M701.6,236.0 V218.2 Q701.6,214.2 705.6,214.2 H721.6 Q725.6,214.2 725.6,218.2 V236.0 Z" fill="#257de0"/>
+<text x="64" y="286" font-size="12" fill="#666666">Students who dropped, per week</text>
+<line x1="64" x2="736" y1="372.0" y2="372.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="376.0" font-size="11" text-anchor="end" fill="#666666">0</text>
+<line x1="64" x2="736" y1="336.0" y2="336.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="340.0" font-size="11" text-anchor="end" fill="#666666">4</text>
+<line x1="64" x2="736" y1="300.0" y2="300.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="304.0" font-size="11" text-anchor="end" fill="#666666">8</text>
+<path d="M74.4,372.0 V367.0 Q74.4,363.0 78.4,363.0 H94.4 Q98.4,363.0 98.4,367.0 V372.0 Z" fill="#f47230"/>
+<text x="86.4" y="357.0" font-size="11" text-anchor="middle" fill="#191919">1</text>
+<path d="M119.2,372.0 V313.0 Q119.2,309.0 123.2,309.0 H139.2 Q143.2,309.0 143.2,313.0 V372.0 Z" fill="#f47230"/>
+<text x="131.2" y="303.0" font-size="11" text-anchor="middle" fill="#191919">7</text>
+<path d="M164.0,372.0 V349.0 Q164.0,345.0 168.0,345.0 H184.0 Q188.0,345.0 188.0,349.0 V372.0 Z" fill="#f47230"/>
+<text x="176.0" y="339.0" font-size="11" text-anchor="middle" fill="#191919">3</text>
+<line x1="198.4" x2="198.4" y1="58" y2="236" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="198.4" x2="198.4" y1="300" y2="372" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="206.4" y="70" font-size="11" fill="#666666">Sep 1: required reading cut</text>
+<text x="86.4" y="390" font-size="11" text-anchor="middle" fill="#666666">1</text>
+<text x="131.2" y="390" font-size="11" text-anchor="middle" fill="#666666">2</text>
+<text x="176.0" y="390" font-size="11" text-anchor="middle" fill="#666666">3</text>
+<text x="220.8" y="390" font-size="11" text-anchor="middle" fill="#666666">4</text>
+<text x="265.6" y="390" font-size="11" text-anchor="middle" fill="#666666">5</text>
+<text x="310.4" y="390" font-size="11" text-anchor="middle" fill="#666666">6</text>
+<text x="355.2" y="390" font-size="11" text-anchor="middle" fill="#666666">7</text>
+<text x="400.0" y="390" font-size="11" text-anchor="middle" fill="#666666">8</text>
+<text x="444.8" y="390" font-size="11" text-anchor="middle" fill="#666666">9</text>
+<text x="489.6" y="390" font-size="11" text-anchor="middle" fill="#666666">10</text>
+<text x="534.4" y="390" font-size="11" text-anchor="middle" fill="#666666">11</text>
+<text x="579.2" y="390" font-size="11" text-anchor="middle" fill="#666666">12</text>
+<text x="624.0" y="390" font-size="11" text-anchor="middle" fill="#666666">13</text>
+<text x="668.8" y="390" font-size="11" text-anchor="middle" fill="#666666">14</text>
+<text x="713.6" y="390" font-size="11" text-anchor="middle" fill="#666666">15</text>
+<text x="400.0" y="412" font-size="11" text-anchor="middle" fill="#666666">Course week</text>
+</svg>
